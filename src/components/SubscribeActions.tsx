@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import { Copy, Download } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import {
@@ -8,6 +7,7 @@ import {
   buildWebcalUrl,
 } from "../lib/subscribe-urls";
 import { cn } from "../lib/utils";
+import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { buttonVariants } from "./ui/button";
 import type { CalendarConfig } from "@shared/types";
 
@@ -49,29 +49,10 @@ const providers = (
 
 export function SubscribeActions({ config }: SubscribeActionsProps) {
   const { t } = useTranslation();
-  const [copyState, setCopyState] = useState<"idle" | "success" | "error">("idle");
-  const timeoutRef = useRef<number | undefined>(undefined);
+  const { copyState, copy } = useCopyToClipboard();
   const httpUrl = buildFullUrl(config);
 
-  useEffect(() => {
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, []);
-
-  async function handleCopyUrl() {
-    if (timeoutRef.current) clearTimeout(timeoutRef.current);
-
-    try {
-      await navigator.clipboard.writeText(httpUrl);
-      setCopyState("success");
-      timeoutRef.current = window.setTimeout(() => setCopyState("idle"), 2000);
-    } catch (err) {
-      console.error("Failed to copy:", err);
-      setCopyState("error");
-      timeoutRef.current = window.setTimeout(() => setCopyState("idle"), 2000);
-    }
-  }
+  const handleCopyUrl = () => copy(httpUrl);
 
   function handleDownloadIcs() {
     const link = document.createElement("a");
