@@ -1,0 +1,63 @@
+import { z } from "zod";
+import { caveats } from "../../shared/agent-manifest.js";
+import type { McpServer } from "@modelcontextprotocol/server";
+import { resolveApiBase } from "./api-base.js";
+import { describeFilters } from "./notes.js";
+import { effectiveFilters, toQuery } from "./query.js";
+import { filterInputSchema, type FilterInput } from "./schemas.js";
+import { text } from "./tool-result.js";
+
+const description =
+  "Calendar subscription (ICS feed) URL for forecast windows at 1–3 Israeli spots, with Apple, Google and Outlook setup steps. Takes the same filters as get_forecast; wave-only: windEnabled false, waveEnabled true. The user adds the feed in their calendar app; report it as added only after they confirm.";
+
+const outputSchema = z.object({
+  httpsUrl: z.string(),
+  webcalUrl: z.string(),
+  instructions: z.object({ apple: z.string(), google: z.string(), outlook: z.string() }),
+  notes: z.array(z.string()),
+});
+
+type Subscription = z.infer<typeof outputSchema>;
+
+export function buildSubscription(input: FilterInput, base: string): Subscription {
+  const httpsUrl = `${base}/api/calendar?${toQuery(input, { explicit: true })}`;
+  const filters = effectiveFilters(input);
+  return {
+    httpsUrl,
+    webcalUrl: httpsUrl.replace(/^https?:/, "webcal:"),
+    instructions: {
+      apple: "Open webcalUrl on the iPhone or Mac and confirm. On Mac, set Auto-refresh.",
+      google:
+        "On a computer at calendar.google.com: Other calendars + → From URL → paste httpsUrl → Add calendar. It then syncs to phones.",
+      outlook:
+        "Outlook on the web: Calendar → Add calendar → Subscribe from web → paste httpsUrl. Updates can take over 24 hours.",
+    },
+    notes: [
+      describeFilters(filters),
+      ...(filters.windEnabled && filters.waveEnabled
+        ? [caveats.windOrWaves.replaceAll("`", "")]
+        : []),
+      "The feed is cached up to 6 hours and calendar apps poll on their own schedule. To change filters, replace the subscription URL.",
+    ],
+  };
+}
+
+export function registerSubscriptionTool(server: McpServer): void {
+  server.registerTool(
+    "get_calendar_subscription",
+    {
+      title: "Get forecast calendar subscription",
+      description,
+      inputSchema: filterInputSchema,
+      outputSchema,
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    (input, ctx) => {
+      const subscription = buildSubscription(input, resolveApiBase(ctx.http?.req));
+      return {
+        structuredContent: subscription,
+        content: [text(JSON.stringify(subscription, null, 2))],
+      };
+    },
+  );
+}
