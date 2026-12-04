@@ -2,6 +2,7 @@ import { createEvents, type DateArray, type EventAttributes } from "ics";
 import type { LocationSession } from "./location-sessions";
 import { degreesToCardinal } from "./groupSessions";
 import { toLocalTimeString } from "./timezone";
+import { WIND_ICON, WAVE_ICON } from "../../shared/constants";
 
 export function dateToTuple(date: Date, tz: string): [number, number, number, number, number] {
   const formatter = new Intl.DateTimeFormat("en-US", {
@@ -29,13 +30,13 @@ function formatWindPart(session: LocationSession): string {
   const windMin = Math.round(session.windMin);
   const windMax = Math.round(session.windMax);
   const wind = windMin === windMax ? `${windMin}kn` : `${windMin}-${windMax}kn`;
-  return `Wind ${wind} ${session.dominantDirection}`;
+  return `${WIND_ICON} ${wind} ${session.dominantDirection}`;
 }
 
 function formatWavePart(session: LocationSession): string {
   const height = session.waveAvg.toFixed(1);
   const period = session.wavePeriodAvg > 0 ? ` ${Math.round(session.wavePeriodAvg)}s` : "";
-  return `Waves ${height}m${period} ${session.waveDominantDirection}`;
+  return `${WAVE_ICON} ${height}m${period} ${session.waveDominantDirection}`;
 }
 
 function formatConditions(session: LocationSession): string {

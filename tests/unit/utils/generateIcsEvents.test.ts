@@ -58,30 +58,30 @@ describe("generateIcsEvents", () => {
 
   it("title format: Wind prefix with range", () => {
     const ics = generateIcsEvents([makeSession(0, 3, 12, 17, 22, "NW")], TZ);
-    expect(ics).toContain("Wind 12-17kn NW");
+    expect(ics).toContain("► 12-17kn NW");
   });
 
   it("title starts with the location and the event has a LOCATION field", () => {
     const [event] = readIcsEvents(generateIcsEvents([makeSession(0, 3, 12, 17, 22, "NW")], TZ));
-    expect(event.SUMMARY).toBe("Beit Yanai Wind 12-17kn NW");
+    expect(event.SUMMARY).toBe("Beit Yanai ► 12-17kn NW");
     expect(event.LOCATION).toBe("Beit Yanai");
     expect(event.DESCRIPTION).toContain("Location: Beit Yanai");
   });
 
   it("title format: Wind prefix with single value", () => {
     const ics = generateIcsEvents([makeSession(0, 3, 15, 15, 20, "NW")], TZ);
-    expect(ics).toContain("Wind 15kn NW");
+    expect(ics).toContain("► 15kn NW");
     expect(ics).not.toContain("15-15kn");
   });
 
   it("title format: rounds wind speeds", () => {
     const ics = generateIcsEvents([makeSession(0, 3, 12.4, 17.8, 22, "NW")], TZ);
-    expect(ics).toContain("Wind 12-18kn NW");
+    expect(ics).toContain("► 12-18kn NW");
   });
 
   it("wind-only title shows location then wind data", () => {
     const ics = generateIcsEvents([makeSession(0, 3, 15, 20, 25, "NW", { matchType: "wind" })], TZ);
-    expect(readIcsEvents(ics)[0].SUMMARY).toBe("Beit Yanai Wind 15-20kn NW");
+    expect(readIcsEvents(ics)[0].SUMMARY).toBe("Beit Yanai ► 15-20kn NW");
   });
 
   it("wave-only title shows location then wave data", () => {
@@ -96,7 +96,7 @@ describe("generateIcsEvents", () => {
       ],
       TZ,
     );
-    expect(readIcsEvents(ics)[0].SUMMARY).toBe("Beit Yanai Waves 1.5m 12s SW");
+    expect(readIcsEvents(ics)[0].SUMMARY).toBe("Beit Yanai ≈ 1.5m 12s SW");
   });
 
   it("wave title omits period when unknown", () => {
@@ -110,7 +110,7 @@ describe("generateIcsEvents", () => {
       ],
       TZ,
     );
-    expect(readIcsEvents(ics)[0].SUMMARY).toBe("Beit Yanai Waves 0.8m W");
+    expect(readIcsEvents(ics)[0].SUMMARY).toBe("Beit Yanai ≈ 0.8m W");
   });
 
   it("wind+wave title shows location then both parts", () => {
@@ -125,10 +125,10 @@ describe("generateIcsEvents", () => {
       ],
       TZ,
     );
-    expect(readIcsEvents(ics)[0].SUMMARY).toBe("Beit Yanai Wind 12-17kn NW | Waves 1.2m 10s SW");
+    expect(readIcsEvents(ics)[0].SUMMARY).toBe("Beit Yanai ► 12-17kn NW | ≈ 1.2m 10s SW");
   });
 
-  it("titles contain no icon characters", () => {
+  it("titles use only ASCII plus the wind and wave icons", () => {
     const ics = generateIcsEvents(
       [
         makeSession(0, 3, 15, 20, 25, "NW", { matchType: "wind" }),
@@ -148,7 +148,7 @@ describe("generateIcsEvents", () => {
       TZ,
     );
     for (const event of readIcsEvents(ics)) {
-      expect(event.SUMMARY).not.toMatch(/[^\x20-\x7E]/);
+      expect(event.SUMMARY).not.toMatch(/[^\x20-\x7E►≈]/u);
     }
   });
 
