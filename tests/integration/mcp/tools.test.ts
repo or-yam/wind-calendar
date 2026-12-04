@@ -117,6 +117,8 @@ test("returns the API forecast with local times and applicable notes", async () 
   const notes = result.structuredContent!.notes.join("\n");
   expect(notes).toContain("meets the wind range or the selected wave thresholds");
   expect(notes).toContain("CC BY 4.0");
+  expect(notes).toContain("Open-Meteo data covers about 7 days ahead.");
+  expect(notes).not.toContain("Windguru data covers");
   expect(result.content[0]!.text).toContain("2026-10-25T01:00+03:00");
 });
 
@@ -133,6 +135,19 @@ test("omits missing wave and swell data from the summary and flags it in notes",
   expect(missingLine).toMatch(/gusts 24 kn$/);
   expect(swellLine).toMatch(/gusts 24 kn; swell 0.8 m\/9 s$/);
   expect(result.structuredContent!.notes.join("\n")).toContain("can mean missing data");
+});
+
+test("the horizon note follows the provider that supplied the data", async () => {
+  mockFetch(() =>
+    json({
+      ...forecast([]),
+      meta: { ...forecast([]).meta, dataSources: { herzliya: "windguru" } },
+    }),
+  );
+  const result = await callTool("get_forecast", { locations: ["herzliya"], model: "om_gfs" });
+  const notes = result.structuredContent!.notes.join("\n");
+  expect(notes).toContain("Windguru data covers 7–15 days ahead");
+  expect(notes).not.toContain("Open-Meteo data covers");
 });
 
 test("an empty result explains the active filters", async () => {

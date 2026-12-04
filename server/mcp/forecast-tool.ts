@@ -12,7 +12,7 @@ import { filterInputSchema, type FilterInput } from "./schemas.js";
 import { summarize, toolError } from "./tool-result.js";
 import { validateQuery } from "./validate-query.js";
 
-const description = `Wind and wave forecast sessions for 1–3 Israeli spots over the next ~7 days, with Israel local times and hourly data. Filters combine with OR. ${andHint} Wave-only: windEnabled false, waveEnabled true. To compare models or spots, call once per model or spot with identical filters.`;
+const description = `Wind and wave forecast sessions for 1–3 Israeli spots, with Israel local times and hourly data. Filters combine with OR. ${andHint} Wave-only: windEnabled false, waveEnabled true. To compare models or spots, call once per model or spot with identical filters.`;
 
 function withLocalTimes(response: ForecastResponse, notes: string[]): ForecastOutput {
   return {

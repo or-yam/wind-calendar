@@ -106,7 +106,7 @@ Numeric IDs request Windguru directly. Open-Meteo can fall back to the correspon
 
 - Enable at least one filter to get matches. For wave-only results, use `windEnabled=false&waveEnabled=true`. Missing wave data rules out a wave match, while wind can still qualify.
 - For wind **AND** waves, explain the subscription uses OR. Fetch with both filters enabled and `minSessionHours=0`, then keep only samples in `hourly` that meet both requirements and group matching hours if needed. Direction and gust limits also require hourly post-filtering.
-- Only future daylight samples qualify. Sessions are clipped to sunrise and sunset before the minimum-duration check. The Open-Meteo horizon is seven days.
+- Only future daylight samples qualify. Sessions are clipped to sunrise and sunset before the minimum-duration check. Open-Meteo covers about seven days. Windguru models cover 7–15 days depending on the model.
 
 <!-- generated:overlapping-spots -->
 
