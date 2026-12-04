@@ -61,11 +61,11 @@ export const caveats = {
   windOrWaves:
     "With both filters enabled, an hour qualifies when it meets the wind range or the selected wave thresholds. Use `matchType` to identify which filters matched.",
   emptySessions:
-    "A successful response with an empty `sessions` array means no forecast sessions matched. Report the active filters and offer to relax them.",
+    "A successful response with an empty `sessions` array means no forecast sessions matched. Keep conclusions scoped to the active filters and offer to relax them.",
   overlappingSpots:
     "A combined multi-spot feed keeps one spot per overlapping forecast timestamp. Fetch each spot separately to compare all opportunities.",
   forecastSafety:
-    "Treat results as forecast windows. Leave safety judgments to the rider and report relevant direction and gusts.",
+    "Treat results as forecast windows. Report relevant direction and gusts. Leave suitability and safety judgments to the rider.",
   attribution:
-    "Credit [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and [Windguru](https://www.windguru.cz/) when used.",
+    "Credit the sources used for the forecast. [Open-Meteo](https://open-meteo.com/) data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit [Windguru](https://www.windguru.cz/) when it supplies data.",
 } as const;
