@@ -160,6 +160,18 @@ export const en = {
   stepperIncrease: "Increase {{value}}",
   copySubscriptionUrl: "Copy subscription URL",
   subscriptionUrlCopied: "Subscription URL copied",
+  aiAssistantsTitle: "Use with AI assistants",
+  aiAssistantsBody:
+    "Add Wind Calendar as an MCP connector to ask Claude, ChatGPT, or any MCP client for forecasts and calendar links. No sign-in needed.",
+  copyMcpUrl: "Copy MCP server URL",
+  mcpUrlCopied: "MCP server URL copied",
+  mcpCopyFailed: "Could not copy the MCP server URL",
+  aiAddTo: "Add to {{name}}",
+  aiClaudeSteps:
+    "<ui>Customize</ui> → <ui>Connectors</ui> → <ui>+ Add</ui> → <ui>Add custom connector</ui>. Paste the URL, choose <ui>No sign in</ui> under <ui>Authentication</ui>, then <ui>Add</ui>.",
+  aiChatGptSteps:
+    "On the web, open <ui>Plugins</ui> → <ui>+</ui> → <ui>Add custom MCP server</ui>. Paste the URL as the <ui>Server URL</ui>, choose <ui>No authentication</ui>, then create and install the plugin.",
+  aiDocsLead: "Agent-readable docs:",
 } as const;
 
 export type ResourceCatalog = { [Key in keyof typeof en]: string };

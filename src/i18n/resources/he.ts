@@ -161,4 +161,16 @@ export const he = {
   stepperIncrease: "הגדלת {{value}}",
   copySubscriptionUrl: "העתקת כתובת המינוי",
   subscriptionUrlCopied: "כתובת המינוי הועתקה",
+  aiAssistantsTitle: "שימוש עם עוזרי AI",
+  aiAssistantsBody:
+    "אפשר להוסיף את Wind Calendar כמחבר MCP ולבקש מ-Claude, מ-ChatGPT או מכל לקוח MCP תחזיות וקישורי יומן. אין צורך בהתחברות.",
+  copyMcpUrl: "העתקת כתובת שרת ה-MCP",
+  mcpUrlCopied: "כתובת שרת ה-MCP הועתקה",
+  mcpCopyFailed: "לא ניתן להעתיק את כתובת שרת ה-MCP",
+  aiAddTo: "הוספה ל-{{name}}",
+  aiClaudeSteps:
+    "<ui>Customize</ui> ← <ui>Connectors</ui> ← <ui>+ Add</ui> ← <ui>Add custom connector</ui>. מדביקים את הכתובת, בוחרים <ui>No sign in</ui> תחת <ui>Authentication</ui> ולוחצים <ui>Add</ui>.",
+  aiChatGptSteps:
+    "בגרסת הדפדפן פותחים <ui>Plugins</ui> ← <ui>+</ui> ← <ui>Add custom MCP server</ui>. מדביקים את הכתובת בשדה <ui>Server URL</ui>, בוחרים <ui>No authentication</ui>, ואז יוצרים ומתקינים את הפלאגין.",
+  aiDocsLead: "תיעוד קריא לסוכנים:",
 } as const satisfies ResourceCatalog;
