@@ -38,6 +38,7 @@ export function buildSubscription(input: FilterInput, base: string): Subscriptio
       ...(filters.windEnabled && filters.waveEnabled
         ? [`${caveats.windOrWaves.replaceAll("`", "")} ${orDisclosure}`]
         : []),
+      "Calendar apps display events in the calendar's timezone. Event descriptions use Israel local time.",
       "Calendar apps refresh subscriptions on their own schedule, so updates can lag by hours. To change filters, replace the subscription URL.",
     ],
   };

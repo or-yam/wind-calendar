@@ -62,7 +62,7 @@ export const caveats = {
   windAndWaves:
     "For wind AND waves, enable both filters and keep sessions whose `matchType` is `both`; `minSessionHours` applies to them. Fetch each spot separately, since a multi-spot feed can drop overlapping matches.",
   subscriptionOr:
-    "A calendar feed with both filters also contains wind-only and wave-only events, so tell a user who wants both that a subscription cannot require both.",
+    "In every wind AND waves answer, explain that a calendar subscription uses OR and also includes wind-only and wave-only events.",
   missingData:
     "Values in `hourly` can be `null`. A wave or swell aggregate of 0 can mean missing data, so check the hourly values before describing the sea as flat.",
   emptySessions:

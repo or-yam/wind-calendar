@@ -16,9 +16,9 @@ If `wind-calendar` MCP tools are available, use them instead of raw HTTP.
 ## Forecast steps
 
 1. Map the user's spot words in any language to an exact ID in the spot table. Ask for a spot if it is unclear. For an unsupported spot, say so, suggest nearby supported spots, and wait for the user to choose one before fetching.
-2. For a calendar subscription, follow [Calendar subscriptions](references/subscriptions.md) with the agreed spot and filters. A subscription-only request can skip the forecast fetch.
-3. Fetch live sessions with `GET /api/forecast` and the requested query parameters. Use the defaults for settings the user leaves unspecified. For model comparisons, fetch each model separately with the same spot and filters. For spot comparisons, fetch each spot separately.
-4. Answer in the user's language. Report matching dates and time ranges in the requested date window with the spot, sustained wind range, gusts, direction, and available wave or swell data. Convert UTC timestamps with the IANA timezone `Asia/Jerusalem` (or the user's requested timezone) to account for daylight saving time, and label the timezone. Use knots for wind and gusts, meters for wave and swell height, and seconds for periods.
+2. For a calendar subscription, follow [Calendar subscriptions](references/subscriptions.md) with the agreed spot and filters. For a subscription-only request, provide the link and setup steps in the user's language and stop there.
+3. Fetch live sessions with `GET /api/forecast` using the user's filters and defaults for omitted settings. Compare models or spots with one fetch per model or spot and identical filters. If a result has no matching sessions in the requested dates, report the empty result under those filters. Ask the user before fetching with relaxed filters.
+4. Answer in the user's language. Treat an unspecified weekend as Friday–Saturday in Israel. Report matching dates and time ranges in the requested date window with the spot, sustained wind range, gusts, direction, and available wave or swell data. Convert UTC timestamps with the IANA timezone `Asia/Jerusalem` (or the user's requested timezone) to account for daylight saving time, and label the timezone. Use knots for wind and gusts, meters for wave and swell height, and seconds for periods.
 
 <!-- generated:missing-data -->
 
@@ -108,7 +108,7 @@ Numeric IDs request Windguru directly. Open-Meteo can fall back to the correspon
 
 - With both filters enabled, an hour qualifies when it meets the wind range or the selected wave thresholds. Use `matchType` to identify which filters matched.
 - For wind AND waves, enable both filters and keep sessions whose `matchType` is `both`; `minSessionHours` applies to them. Fetch each spot separately, since a multi-spot feed can drop overlapping matches.
-- A calendar feed with both filters also contains wind-only and wave-only events, so tell a user who wants both that a subscription cannot require both.
+- In every wind AND waves answer, explain that a calendar subscription uses OR and also includes wind-only and wave-only events.
 
 <!-- /generated -->
 

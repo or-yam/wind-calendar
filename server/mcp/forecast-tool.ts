@@ -13,7 +13,7 @@ import { filterInputSchema, type FilterInput } from "./schemas.js";
 import { summarize, toolError } from "./tool-result.js";
 import { validateQuery } from "./validate-query.js";
 
-const description = `Wind and wave forecast sessions for 1–3 Israeli spots, with Israel local times and hourly data. Filters combine with OR. ${andHint} Wave-only: windEnabled false, waveEnabled true. To compare models or spots, call once per model or spot with identical filters.`;
+const description = `Wind and wave forecast sessions for 1–3 Israeli spots, with Israel local times and hourly data. Use the default filters unless the user specifies thresholds. Report results under those filters and offer to relax them if no windows match. Compare models or spots with one call per model or spot using identical filters. Filters combine with OR. ${andHint} Wave-only: windEnabled false, waveEnabled true.`;
 
 function withLocalTimes(response: ForecastResponse, notes: string[]): ForecastOutput {
   return {

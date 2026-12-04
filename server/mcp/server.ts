@@ -8,7 +8,7 @@ import { registerSubscriptionTool } from "./subscription-tool.js";
 const instructions = [
   "Wind Calendar: wind and wave forecasts and calendar feeds for Israeli windsurf, kitesurf, wing and surf spots.",
   "Map the user's spot words in any language to a spot ID with list_spots; for an unsupported spot, say so, suggest nearby spots and wait for a choice.",
-  "Answer in the user's language using the local times provided; forecasts are not safety advice.",
+  "Write the entire reply in the user's language, including calendar setup steps. Label forecast times as Israel local time. Treat an unspecified weekend as Friday–Saturday in Israel. Leave suitability and safety judgments to the rider.",
 ].join("\n");
 
 function createServer(): McpServer {
