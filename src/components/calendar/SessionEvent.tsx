@@ -10,6 +10,10 @@ import { sessionKey } from "./overlapLanes";
 import { waveRangeLabel, windRangeLabel } from "./conditionLabels";
 import { SessionBadges } from "./SessionBadges";
 
+const SHOW_TIME_MIN_HEIGHT = 96;
+const SHOW_DIRECTIONS_MIN_HEIGHT = 64;
+const COMPACT_MAX_HEIGHT = 48;
+
 export function SessionEvent({
   session,
   dayLabel,
@@ -44,6 +48,7 @@ export function SessionEvent({
     .filter(Boolean)
     .join(", ");
   const height = Number(style.height);
+  const compact = height < COMPACT_MAX_HEIGHT;
 
   return (
     <button
@@ -60,7 +65,7 @@ export function SessionEvent({
       className="@container/session-event session-event absolute flex flex-col items-start justify-start overflow-hidden rounded border border-border border-s-3 bg-card p-1 text-start text-card-foreground hover:bg-muted focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-primary aria-expanded:z-10 aria-expanded:border-primary aria-expanded:bg-muted @max-[48px]/session-event:items-center @max-[48px]/session-event:justify-center @max-[48px]/session-event:px-0"
       style={{
         ...style,
-        padding: height < 48 ? 2 : undefined,
+        padding: compact ? 2 : undefined,
         borderTopWidth: height < 2 ? 0 : undefined,
         borderBottomWidth: height < 2 ? 0 : undefined,
         borderInlineStartColor:
@@ -69,22 +74,31 @@ export function SessionEvent({
     >
       <span
         className={cn(
-          "session-event__location block text-sm font-bold wrap-anywhere @max-[48px]/session-event:hidden",
-          height < 48 ? "leading-none" : "leading-tight",
+          "session-event__location block max-w-full text-sm font-bold wrap-anywhere @max-[48px]/session-event:hidden",
+          compact ? "leading-none" : "leading-tight",
+          height < SHOW_DIRECTIONS_MIN_HEIGHT && "truncate",
         )}
       >
         {getLocationName(session.location.id, locale, session.location.label)}
       </span>
       <span
         dir="ltr"
-        className="session-event__time my-0.5 flex flex-wrap text-xs tabular-nums text-muted-foreground @max-[48px]/session-event:hidden"
+        className={cn(
+          "session-event__time my-0.5 flex flex-wrap text-xs tabular-nums text-muted-foreground @max-[48px]/session-event:hidden",
+          height < SHOW_TIME_MIN_HEIGHT && "hidden",
+        )}
       >
         <span className="whitespace-nowrap">{startTime}</span>
         <span className="whitespace-nowrap"> – </span>
         <span className="whitespace-nowrap">{endTime}</span>
       </span>
-      <SessionBadges session={session} />
-      <span className="session-event__directions mt-1 flex flex-wrap gap-1 @max-[48px]/session-event:hidden">
+      <SessionBadges session={session} compact={compact} />
+      <span
+        className={cn(
+          "session-event__directions mt-1 flex flex-wrap gap-1 @max-[48px]/session-event:hidden",
+          height < SHOW_DIRECTIONS_MIN_HEIGHT && "hidden",
+        )}
+      >
         {session.matchType !== "wave" && <DirectionIndicator direction={wind.direction} />}
         {session.matchType !== "wind" && <DirectionIndicator direction={wave.direction} wave />}
       </span>

@@ -126,7 +126,7 @@ A subscription keeps the URL originally added. Changing website settings or gene
 
 ### ICS details
 
-The calendar response is `text/calendar; charset=utf-8`. Each `VEVENT` has a spot-specific `SUMMARY`, UTC `DTSTART`/`DTEND` (ending in `Z`), and a `DESCRIPTION` containing the spot and local hourly conditions. Titles vary with `matchType`; wave height is not always present in the title. Unfold continuation lines and decode ICS text escapes before interpreting fields. Calendar apps convert event timestamps to their display timezone; description times use the spot's `Asia/Jerusalem` timezone.
+The calendar response is `text/calendar; charset=utf-8`. Each `VEVENT` has a `SUMMARY` that starts with the spot name, a `LOCATION` set to the spot name, UTC `DTSTART`/`DTEND` (ending in `Z`), and a `DESCRIPTION` containing the spot and local hourly conditions. Titles vary with `matchType`; wave height is not always present in the title. Unfold continuation lines and decode ICS text escapes before interpreting fields. Calendar apps convert event timestamps to their display timezone; description times use the spot's `Asia/Jerusalem` timezone.
 
 ## Errors and interpretation
 
