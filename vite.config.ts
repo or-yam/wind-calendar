@@ -28,7 +28,7 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       nitro(),
       react(),
-      babel({ presets: [reactCompilerPreset({ compilationMode: "annotation" })] }),
+      babel({ presets: [reactCompilerPreset()] }),
       tailwindcss(),
       injectCSP(errorReportingOrigin),
       portless(),

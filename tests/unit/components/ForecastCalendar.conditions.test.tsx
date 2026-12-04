@@ -24,6 +24,11 @@ it("keeps a rollback-spanning session visible with local clock labels", async ()
         start: "2026-10-24T22:30:00.000Z",
         end: "2026-10-24T23:15:00.000Z",
       },
+      {
+        ...makeSession("One hour", 4, 5),
+        start: "2026-10-25T02:00:00.000Z",
+        end: "2026-10-25T03:00:00.000Z",
+      },
     ],
     { weekStart: new Date(2026, 9, 25), today: new Date(2026, 9, 25) },
   );
@@ -31,6 +36,13 @@ it("keeps a rollback-spanning session visible with local clock labels", async ()
   expect(eventButton.getAttribute("aria-label")).toContain("01:30 – 01:15");
   expect(eventButton.style.height).toBe("27px");
   expect(eventButton.textContent).not.toContain("UTC");
+  expect(Number.parseFloat(eventButton.style.height)).toBe(
+    Number.parseFloat(event("One hour").style.height) * 0.75,
+  );
+  await act(async () => eventButton.click());
+  expect(calendar.container.querySelector('[aria-label="Session details"]')?.textContent).toContain(
+    "Sun, Oct 25, 2026, 01:30 – 01:15",
+  );
 });
 
 it("uses local clock geometry across a spring-forward gap", async () => {

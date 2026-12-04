@@ -15,7 +15,7 @@ const domTests = [
 ];
 
 export default defineConfig({
-  plugins: [babel({ presets: [reactCompilerPreset({ compilationMode: "annotation" })] })],
+  plugins: [babel({ presets: [reactCompilerPreset()] })],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
