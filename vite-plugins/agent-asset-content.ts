@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { parse } from "yaml";
 import { BASE_URL, locations } from "../shared/agent-manifest.ts";
 import type { Asset } from "./agent-assets.ts";
 import { openApiDocument } from "./agent-openapi.ts";
@@ -40,17 +39,15 @@ ${spots.join("\n")}
 `;
 }
 
+/** The one-line `description:` from SKILL.md frontmatter. */
+export function skillDescription(skill: string): string | undefined {
+  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(skill)?.[1];
+  return frontmatter && /^description: (.+)$/m.exec(frontmatter)?.[1].trim();
+}
+
 function renderDiscoveryIndex(skill: Buffer): string {
-  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(skill.toString("utf8"));
-  const metadata: unknown = frontmatter ? parse(frontmatter[1]) : null;
-  if (
-    !metadata ||
-    typeof metadata !== "object" ||
-    !("description" in metadata) ||
-    typeof metadata.description !== "string" ||
-    !metadata.description.trim() ||
-    metadata.description.length > 1024
-  ) {
+  const description = skillDescription(skill.toString("utf8"));
+  if (!description || description.length > 1024) {
     throw new Error("Wind Calendar SKILL.md must have a description of 1–1024 characters");
   }
 
@@ -60,7 +57,7 @@ function renderDiscoveryIndex(skill: Buffer): string {
       {
         name: skillName,
         type: "skill-md",
-        description: metadata.description,
+        description,
         url: `/${skillPath}`,
         digest: `sha256:${createHash("sha256").update(skill).digest("hex")}`,
       },

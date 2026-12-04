@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { BASE_URL, locations, models, params } from "../../../shared/agent-manifest";
-import { getAgentAssets } from "../../../vite-plugins/agent-asset-content";
+import { getAgentAssets, skillDescription } from "../../../vite-plugins/agent-asset-content";
 
 const assets = new Map(getAgentAssets().map((asset) => [asset.path, asset]));
 const discoveryPath = ".well-known/agent-skills/index.json";
@@ -20,7 +20,7 @@ test("discovery verifies the served skill and its relative subscription referenc
   const referenceUrl = new URL("references/subscriptions.md", `${BASE_URL}/${skill.path}`);
   const reference = assetAt(referenceUrl.pathname.slice(1));
   const index = assetAt(discoveryPath);
-  const description = /^description: (.+)$/m.exec(skill.body.toString())?.[1];
+  const description = skillDescription(skill.body.toString());
 
   expect(skill.body).toEqual(readFileSync(new URL("SKILL.md", skillDir)));
   expect(reference.body).toEqual(readFileSync(new URL("references/subscriptions.md", skillDir)));
@@ -28,7 +28,7 @@ test("discovery verifies the served skill and its relative subscription referenc
   expect(skill.contentType).toBe("text/markdown; charset=utf-8");
   expect(reference.contentType).toBe(skill.contentType);
   expect(index.contentType).toBe("application/json");
-  expect(description).toBeTruthy();
+  expect(description).toMatch(/^Wind and wave forecasts for Israeli .+ calendar\.$/);
   expect(JSON.parse(index.body.toString())).toEqual({
     $schema: "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
     skills: [
