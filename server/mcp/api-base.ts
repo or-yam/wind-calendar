@@ -1,34 +1,34 @@
 import { BASE_URL } from "../../shared/agent-manifest.js";
 
-const productionHost = new URL(BASE_URL).hostname;
+const localHosts = new Set(["localhost", "127.0.0.1"]);
 
-function isOwnHost(hostname: string): boolean {
-  return (
-    hostname === productionHost ||
-    hostname === "localhost" ||
-    hostname === "127.0.0.1" ||
-    (hostname.startsWith("wind-calendar-") && hostname.endsWith(".vercel.app"))
-  );
+function ownDeploymentUrl(): string | undefined {
+  const host = process.env.VERCEL_URL;
+  return host ? `https://${host}` : undefined;
 }
 
 /**
  * Base URL for the public API the MCP tools call and link to.
- * `WIND_CALENDAR_API_BASE` wins; otherwise the deployment calls itself (so previews and
- * local dev test their own API), and unrecognised hosts fall back to production.
+ * The env override wins. On Vercel, trust only Vercel's env: production uses the public
+ * alias (shared CDN cache), previews call their own deployment. Locally, use the request's
+ * localhost origin. Anything else falls back to production.
  */
 export function resolveApiBase(request?: Request): string {
   const override = process.env.WIND_CALENDAR_API_BASE;
   if (override) return override.replace(/\/+$/, "");
-  if (!request) return BASE_URL;
+  if (process.env.VERCEL_ENV === "production") return BASE_URL;
 
-  const url = new URL(request.url);
-  return isOwnHost(url.hostname) ? url.origin : BASE_URL;
+  const deployment = ownDeploymentUrl();
+  if (deployment) return deployment;
+
+  const origin = request ? new URL(request.url) : undefined;
+  return origin && localHosts.has(origin.hostname) ? origin.origin : BASE_URL;
 }
 
-/** Headers for calling our own deployment, including Vercel's protection bypass on previews. */
+/** Headers for the API call; the preview protection bypass goes only to this deployment. */
 export function apiHeaders(base: string): Record<string, string> {
-  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
   const headers: Record<string, string> = { accept: "application/json" };
-  if (bypass && base !== BASE_URL) headers["x-vercel-protection-bypass"] = bypass;
+  const bypass = process.env.VERCEL_AUTOMATION_BYPASS_SECRET;
+  if (bypass && base === ownDeploymentUrl()) headers["x-vercel-protection-bypass"] = bypass;
   return headers;
 }

@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { BASE_URL } from "../../../shared/agent-manifest";
-import { resolveApiBase } from "../../../server/mcp/api-base";
+import { apiHeaders, resolveApiBase } from "../../../server/mcp/api-base";
 import { buildSubscription } from "../../../server/mcp/subscription-tool";
 
 afterEach(() => vi.unstubAllEnvs());
@@ -35,15 +35,31 @@ test("builds an explicit calendar URL that round-trips every filter", () => {
   expect(webcalUrl).toBe(httpsUrl.replace("https://", "webcal://"));
 });
 
-test("calls the requesting deployment, honours the override and ignores foreign hosts", () => {
-  const request = (url: string) => new Request(url);
-  expect(resolveApiBase(request("http://localhost:5173/mcp"))).toBe("http://localhost:5173");
-  expect(resolveApiBase(request("https://wind-calendar-git-x-me.vercel.app/mcp"))).toBe(
-    "https://wind-calendar-git-x-me.vercel.app",
-  );
-  expect(resolveApiBase(request("https://evil.example/mcp"))).toBe(BASE_URL);
-  expect(resolveApiBase()).toBe(BASE_URL);
+const request = (url: string) => new Request(url);
 
+test("locally calls the requesting localhost and ignores other hosts", () => {
+  vi.stubEnv("VERCEL_ENV", "");
+  vi.stubEnv("VERCEL_URL", "");
+  expect(resolveApiBase(request("http://localhost:5173/mcp"))).toBe("http://localhost:5173");
+  expect(resolveApiBase(request("https://wind-calendar-evil.vercel.app/mcp"))).toBe(BASE_URL);
+  expect(resolveApiBase()).toBe(BASE_URL);
+});
+
+test("on Vercel trusts only Vercel's env and sends the bypass secret only to itself", () => {
+  vi.stubEnv("VERCEL_AUTOMATION_BYPASS_SECRET", "secret");
+  vi.stubEnv("VERCEL_ENV", "preview");
+  vi.stubEnv("VERCEL_URL", "wind-calendar-abc123.vercel.app");
+  const preview = resolveApiBase(request("https://attacker.example/mcp"));
+  expect(preview).toBe("https://wind-calendar-abc123.vercel.app");
+  expect(apiHeaders(preview)["x-vercel-protection-bypass"]).toBe("secret");
+  expect(apiHeaders(BASE_URL)["x-vercel-protection-bypass"]).toBeUndefined();
+
+  vi.stubEnv("VERCEL_ENV", "production");
+  expect(resolveApiBase(request("https://attacker.example/mcp"))).toBe(BASE_URL);
+});
+
+test("the API base override wins", () => {
+  vi.stubEnv("VERCEL_ENV", "production");
   vi.stubEnv("WIND_CALENDAR_API_BASE", "http://127.0.0.1:3000/");
   expect(resolveApiBase(request("https://wind-calendar.vercel.app/mcp"))).toBe(
     "http://127.0.0.1:3000",
