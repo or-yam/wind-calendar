@@ -3,7 +3,7 @@ import type { Plugin } from "vite";
 export interface Asset {
   path: string;
   contentType: string;
-  body: string;
+  body: string | Buffer;
 }
 
 export const agentAssets = (getAssets: () => Asset[]): Plugin => ({
@@ -17,11 +17,12 @@ export const agentAssets = (getAssets: () => Asset[]): Plugin => ({
     }
   },
   configureServer(server) {
+    const assets = new Map(getAssets().map((asset) => [`/${asset.path}`, asset]));
     server.middlewares.use((req, res, next) => {
       if (req.method !== "GET" && req.method !== "HEAD") return next();
 
-      const pathname = req.url?.split("?", 1)[0];
-      const asset = getAssets().find(({ path }) => pathname === `/${path}`);
+      const pathname = req.url?.split("?", 1)[0] ?? "";
+      const asset = assets.get(pathname);
       if (!asset) return next();
 
       res.setHeader("Content-Type", asset.contentType);

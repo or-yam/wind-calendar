@@ -27,10 +27,6 @@ const config = defineConfig({
     "/api/**": {
       cors: true,
     },
-    "/llms-full.txt": { headers: { ...agentCors, "content-type": "text/plain; charset=utf-8" } },
-    "/openapi.json": { headers: agentCors },
-    "/.well-known/agent-skills/**": { headers: agentCors },
-    // Apply asset MIME types once the files are present, so missing files keep the 404 MIME type.
     ...Object.fromEntries(
       getAgentAssets().map(({ path, contentType }) => [
         `/${path}`,
