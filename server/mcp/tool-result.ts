@@ -11,6 +11,10 @@ export function text(value: string): TextContent {
   return { type: "text", text: value };
 }
 
+function seaState(label: string, height: number, period: number): string {
+  return period > 0 ? `${label} ${height} m/${period} s` : `${label} ${height} m`;
+}
+
 function sessionLine(session: ForecastOutput["sessions"][number]): string {
   const { wind, wave, swell, hourly } = session as unknown as {
     wind: { min: number; max: number; gustMax: number; direction: string };
@@ -21,8 +25,8 @@ function sessionLine(session: ForecastOutput["sessions"][number]): string {
   const endTime = session.endLocal.slice(11);
   const parts = [
     `wind ${wind.min}–${wind.max} kn ${wind.direction}, gusts ${wind.gustMax} kn`,
-    hasWaveData(hourly) && `waves ${wave.avgHeight} m/${wave.avgPeriod} s`,
-    hasSwellData(hourly) && `swell ${swell.avgHeight} m/${swell.avgPeriod} s`,
+    hasWaveData(hourly) && seaState("waves", wave.avgHeight, wave.avgPeriod),
+    hasSwellData(hourly) && seaState("swell", swell.avgHeight, swell.avgPeriod),
   ].filter(Boolean);
   return `- ${session.location.id} ${session.weekdayLocal} ${session.startLocal} → ${endTime} (${session.matchType}): ${parts.join("; ")}`;
 }
