@@ -60,22 +60,28 @@ The JSON forecast and ICS calendar feed accept the same query parameters. Numeri
 
 <!-- generated:params -->
 
-| Parameter         | Default      | Bounds  | Meaning                                                                    |
-| ----------------- | ------------ | ------- | -------------------------------------------------------------------------- |
-| `locations`       | `beit-yanai` | 1–3 IDs | Location IDs, comma-separated or repeated. Order breaks ranking ties.      |
-| `location`        | —            | —       | Legacy single location ID. Use `locations` when both are present.          |
-| `model`           | `om_icon`    | —       | Forecast model ID. See the model table.                                    |
-| `minSessionHours` | `1`          | 0–24    | Minimum grouped session duration in hours.                                 |
-| `windEnabled`     | `true`       | —       | Wind filter. Use literal `true` or `false`.                                |
-| `windMin`         | `14`         | ≥ 0     | Minimum sustained wind in knots.                                           |
-| `windMax`         | `35`         | ≤ 200   | Maximum sustained wind in knots. Must exceed `windMin`.                    |
-| `waveEnabled`     | `false`      | —       | Wave filter. Use literal `true` or `false`.                                |
-| `waveSource`      | `total`      | —       | `total` for total waves or `swell` for swell.                              |
-| `waveHeightMin`   | `0.5`        | ≥ 0     | Minimum selected wave/swell height in meters.                              |
-| `waveHeightMax`   | `3`          | ≤ 20    | Maximum selected wave/swell height in meters. Must exceed `waveHeightMin`. |
-| `wavePeriodMin`   | `0`          | ≥ 0     | Minimum selected wave/swell period in seconds.                             |
+| Parameter         | Default      | Bounds  | Meaning                                                                        |
+| ----------------- | ------------ | ------- | ------------------------------------------------------------------------------ |
+| `locations`       | `beit-yanai` | 1–3 IDs | Location IDs, comma-separated or repeated. Order breaks ranking ties.          |
+| `location`        | —            | —       | Legacy single location ID. `locations` takes precedence when both are present. |
+| `model`           | `om_icon`    | —       | Forecast model ID. See the model table.                                        |
+| `minSessionHours` | `1`          | 0–24    | Minimum grouped session duration in hours.                                     |
+| `windEnabled`     | `true`       | —       | Wind filter. Only the literal `true` enables it.                               |
+| `windMin`         | `14`         | ≥ 0     | Minimum sustained wind in knots.                                               |
+| `windMax`         | `35`         | ≤ 200   | Maximum sustained wind in knots. Must exceed `windMin`.                        |
+| `waveEnabled`     | `false`      | —       | Wave filter. Only the literal `true` enables it.                               |
+| `waveSource`      | `total`      | —       | `total` for total waves or `swell` for swell.                                  |
+| `waveHeightMin`   | `0.5`        | ≥ 0     | Minimum selected wave/swell height in meters.                                  |
+| `waveHeightMax`   | `3`          | ≤ 20    | Maximum selected wave/swell height in meters. Must exceed `waveHeightMin`.     |
+| `wavePeriodMin`   | `0`          | ≥ 0     | Minimum selected wave/swell period in seconds.                                 |
 
 <!-- /generated -->
+
+Examples:
+
+- Best of two spots at 18–30 kn: `/api/forecast?locations=herzliya,tel-aviv&windMin=18&windMax=30`
+- Swell only, at least 1 m: `/api/forecast?locations=bat-galim&windEnabled=false&waveEnabled=true&waveSource=swell&waveHeightMin=1&waveHeightMax=20`
+- Wind and waves, then keep `matchType` `both`: `/api/forecast?locations=tel-aviv&windMin=18&waveEnabled=true&waveHeightMin=1&waveHeightMax=20`
 
 ### Models
 

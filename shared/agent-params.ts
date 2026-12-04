@@ -1,4 +1,4 @@
-import { DEFAULTS } from "./constants";
+import { DEFAULTS } from "./constants.ts";
 import {
   LOCATION_COUNT,
   SESSION_HOURS,
@@ -6,9 +6,9 @@ import {
   WAVE_PERIOD_MIN,
   WAVE_SOURCES,
   WIND_SPEED,
-} from "./forecast-constraints";
-import { LOCATIONS } from "./locations";
-import { MODELS } from "./models";
+} from "./forecast-constraints.ts";
+import { LOCATIONS } from "./locations.ts";
+import { MODELS } from "./models.ts";
 
 type ParameterName = keyof typeof DEFAULTS | "location";
 
@@ -18,6 +18,8 @@ type ParameterDetails = {
   max?: number;
   enum?: readonly (string | number)[];
   description: string;
+  /** Raw HTTP query detail; tool schemas with typed values leave it out. */
+  httpNote?: string;
 };
 
 export type AgentParameter = ParameterDetails & {
@@ -37,7 +39,7 @@ const details: Record<ParameterName, ParameterDetails> = {
   location: {
     type: "string",
     enum: locationIds,
-    description: "Legacy single location ID. Use `locations` when both are present.",
+    description: "Legacy single location ID. `locations` takes precedence when both are present.",
   },
   model: {
     type: "enum",
@@ -51,7 +53,8 @@ const details: Record<ParameterName, ParameterDetails> = {
   },
   windEnabled: {
     type: "boolean",
-    description: "Wind filter. Use literal `true` or `false`.",
+    description: "Wind filter.",
+    httpNote: "Only the literal `true` enables it.",
   },
   windMin: {
     type: "number",
@@ -65,7 +68,8 @@ const details: Record<ParameterName, ParameterDetails> = {
   },
   waveEnabled: {
     type: "boolean",
-    description: "Wave filter. Use literal `true` or `false`.",
+    description: "Wave filter.",
+    httpNote: "Only the literal `true` enables it.",
   },
   waveSource: {
     type: "enum",

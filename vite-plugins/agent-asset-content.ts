@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { BASE_URL, locations } from "../shared/agent-manifest.ts";
+import { absoluteLinks, skillDescription } from "./agent-markdown.ts";
+
 import type { Asset } from "./agent-assets.ts";
 import { openApiDocument } from "./agent-openapi.ts";
 
@@ -20,9 +22,7 @@ function renderLlmsTxt(): string {
 > Wind and wave forecasts and calendar subscriptions for Israeli surf spots.
 > תחזיות רוח וגלים ומינויים ליומן עבור חופי גלישה בישראל.
 
-Accept spot names in Hebrew or English and map them to English API IDs.
-
-### Spots
+Accept spot names in Hebrew or English and map them to these English API IDs:
 
 ${spots.join("\n")}
 
@@ -37,12 +37,6 @@ ${spots.join("\n")}
 - [Wind forecast for Herzliya at 18–30 knots](${BASE_URL}/api/forecast?locations=herzliya&windMin=18&windMax=30)
 - [Bat Galim swell calendar with a one-meter minimum](${BASE_URL}/api/calendar?locations=bat-galim&windEnabled=false&waveEnabled=true&waveSource=swell&waveHeightMin=1)
 `;
-}
-
-/** The one-line `description:` from SKILL.md frontmatter. */
-export function skillDescription(skill: string): string | undefined {
-  const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(skill)?.[1];
-  return frontmatter && /^description: (.+)$/m.exec(frontmatter)?.[1].trim();
 }
 
 function renderDiscoveryIndex(skill: Buffer): string {
@@ -79,7 +73,11 @@ export function getAgentAssets(): Asset[] {
     {
       path: "llms-full.txt",
       contentType: textType,
-      body: Buffer.concat([skill, Buffer.from("\n"), reference]),
+      body: Buffer.concat([
+        absoluteLinks(skill, skillPath),
+        Buffer.from("\n"),
+        absoluteLinks(reference, `${discoveryPath}/${skillName}/${referencePath}`),
+      ]),
     },
     {
       path: `${discoveryPath}/index.json`,

@@ -1,6 +1,6 @@
 import { Copy } from "lucide-react";
 import { Trans, useTranslation } from "react-i18next";
-import { BASE_URL } from "@shared/agent-manifest";
+import { BASE_URL } from "@shared/base-url";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { cn } from "../lib/utils";
 

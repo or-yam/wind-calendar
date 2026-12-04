@@ -1,16 +1,15 @@
-import { hebrewLocations } from "./hebrew-locations";
-import { LOCATIONS } from "./locations";
+import { hebrewLocations } from "./hebrew-locations.ts";
+import { LOCATIONS } from "./locations.ts";
 import {
   getWindguruFallback,
   MODELS,
   type ModelId,
   type Provider,
   type WindguruModelId,
-} from "./models";
+} from "./models.ts";
 
-export { params, type AgentParameter } from "./agent-params";
-
-export const BASE_URL = "https://wind-calendar.vercel.app";
+export { params, type AgentParameter } from "./agent-params.ts";
+export { BASE_URL } from "./base-url.ts";
 
 type LocationId = keyof typeof LOCATIONS;
 

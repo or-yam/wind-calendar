@@ -1,44 +1,7 @@
-import { BASE_URL, caveats, params, type AgentParameter } from "../shared/agent-manifest.ts";
+import { BASE_URL, caveats } from "../shared/agent-manifest.ts";
+import { parameters } from "./agent-openapi-params.ts";
 import { apiErrorSchema, forecastSchema } from "./agent-response-schemas.ts";
 
-function queryParameter({
-  name,
-  type,
-  description,
-  min,
-  max,
-  enum: values,
-  default: value,
-}: AgentParameter) {
-  const parameter = { name, in: "query", description };
-  if (type === "list") {
-    return {
-      ...parameter,
-      style: "form",
-      explode: false,
-      schema: {
-        type: "array",
-        items: { type: "string", enum: values },
-        minItems: min,
-        maxItems: max,
-        default: value,
-      },
-    };
-  }
-
-  return {
-    ...parameter,
-    schema: {
-      type: name === "model" ? ["string", "integer"] : type === "enum" ? "string" : type,
-      enum: values,
-      minimum: min,
-      maximum: max,
-      default: value ?? undefined,
-    },
-  };
-}
-
-const parameters = params.map(queryParameter);
 const errorContent = { "application/json": { schema: { $ref: "#/components/schemas/ApiError" } } };
 const errors = {
   "400": {

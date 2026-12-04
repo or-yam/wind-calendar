@@ -65,8 +65,9 @@ export const forecastSchema = objectSchema<ForecastResponse>({
 
 export const apiErrorSchema = {
   type: "object",
-  required: ["status", "message"],
+  required: ["error", "status", "message"],
   properties: {
+    error: { const: true },
     status: { type: "integer" },
     statusText: { type: "string" },
     message: { type: "string" },

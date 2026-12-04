@@ -9,7 +9,7 @@ Give the URL and setup steps in the user's language. Claim completion only after
 - **Outlook on the web:** Use Calendar → Add calendar → Subscribe from web → paste the HTTPS URL and complete setup. Updates can take more than 24 hours. [Microsoft's instructions](https://support.microsoft.com/en-au/outlook/import-or-subscribe-to-a-calendar-in-outlook-com-or-outlook-on-the-web)
 - **One-time import:** Save the response as `.ics` and import it to capture a static snapshot.
 
-The service caches responses for six hours and can serve stale responses during revalidation or upstream errors. Calendar clients poll on their own schedules and may lag substantially. Model publication schedules also vary.
+The service caches feeds for six hours and may serve them up to a day stale while revalidating, or up to seven days stale during upstream errors. Calendar apps refresh on their own schedule, so updates can lag by hours. Model publication schedules also vary.
 
 To change filters, replace the saved subscription URL where supported. Otherwise, remove the subscription and add the new URL. Website settings apply to newly built links.
 

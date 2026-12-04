@@ -2,7 +2,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { BASE_URL, locations, models, params } from "../../../shared/agent-manifest";
-import { getAgentAssets, skillDescription } from "../../../vite-plugins/agent-asset-content";
+import { getAgentAssets } from "../../../vite-plugins/agent-asset-content";
+import { skillDescription } from "../../../vite-plugins/agent-markdown";
 
 const assets = new Map(getAgentAssets().map((asset) => [asset.path, asset]));
 const discoveryPath = ".well-known/agent-skills/index.json";
@@ -41,14 +42,24 @@ test("discovery verifies the served skill and its relative subscription referenc
       },
     ],
   });
-  expect(assetAt("llms-full.txt").body.toString()).toBe(
-    `${skill.body.toString()}\n${reference.body.toString()}`,
-  );
+});
+
+test("llms-full.txt concatenates the skill files with absolute links", () => {
+  const full = assetAt("llms-full.txt").body.toString();
+  const skillUrl = `${BASE_URL}/${skillPath}`;
+  const referenceUrl = `${BASE_URL}/.well-known/agent-skills/wind-calendar/references/subscriptions.md`;
+
+  expect(full).toMatch(/^---\nname: wind-calendar\n/);
+  expect(full).toContain(`](${referenceUrl})`);
+  expect(full).toContain(`](${skillUrl})`);
+  expect(full).toContain("](https://support.google.com/calendar/answer/37100)");
+  expect(full).not.toMatch(/\]\((?!https:\/\/)/);
 });
 
 test("llms.txt lists every spot in Hebrew and English", () => {
   const llms = assetAt("llms.txt").body.toString();
   expect(llms).toMatch(/^# Wind Calendar\n\n> /);
+  expect(llms.split("\n## ")[0]).not.toMatch(/^#{2,} /m);
   for (const { id, label, labelHe } of locations) {
     expect(llms).toContain(`- \`${id}\` — ${label} (${labelHe})`);
   }

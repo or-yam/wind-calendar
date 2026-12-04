@@ -5,7 +5,7 @@ import {
   models,
   params,
   type AgentParameter,
-} from "./agent-manifest";
+} from "./agent-manifest.ts";
 
 function renderTable(header: string[], rows: string[][]): string {
   const widths = header.map((label, i) =>
@@ -55,7 +55,7 @@ export function renderParamsTable(): string {
       code(param.name),
       param.default === null ? "—" : code(String(param.default)),
       renderBounds(param),
-      param.description,
+      [param.description, param.httpNote].filter(Boolean).join(" "),
     ]),
   );
 }

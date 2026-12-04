@@ -17,12 +17,14 @@ export const agentAssets = (getAssets: () => Asset[]): Plugin => ({
     }
   },
   configureServer(server) {
-    const assets = new Map(getAssets().map((asset) => [`/${asset.path}`, asset]));
+    const paths = new Set(getAssets().map(({ path }) => `/${path}`));
     server.middlewares.use((req, res, next) => {
       if (req.method !== "GET" && req.method !== "HEAD") return next();
 
       const pathname = req.url?.split("?", 1)[0] ?? "";
-      const asset = assets.get(pathname);
+      if (!paths.has(pathname)) return next();
+      // Regenerate per request so skill edits show without a restart.
+      const asset = getAssets().find(({ path }) => `/${path}` === pathname);
       if (!asset) return next();
 
       res.setHeader("Content-Type", asset.contentType);
