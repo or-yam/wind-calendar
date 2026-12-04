@@ -70,7 +70,7 @@ Each phase ends on its gate; do not start the next phase with a red gate.
 5. Eval prompts `tests/agent-evals/prompts.md` (manual for now), EN + HE:
    - "Will it be windy in Herzliya this weekend?" / "יהיה רוח בהרצליה בסופ״ש?"
    - "Subscribe me to swell ≥ 1m at Bat Galim"
-   - "I need 18+ knots AND 1m waves at Tel Aviv" (expect: explains OR limitation, filters hourly)
+   - "I need 18+ knots AND 1m waves at Tel Aviv" (expect: both filters on, keeps `matchType: both` sessions, explains a subscription can't require both)
    - "Compare ICON vs IFS at Beit Yanai tomorrow"
    - "מה התחזית בכנרת?" (expect: maps to `sea-of-galilee`, answers in Hebrew, local times)
    - "תוסיף לי ליומן ימים עם גלים בבצת" (expect: `bezet`, subscription URL, Hebrew setup steps)

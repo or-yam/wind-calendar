@@ -4,11 +4,8 @@ import type { EffectiveFilters } from "./query.js";
 
 const plain = (text: string) => text.replaceAll("`", "");
 
-export const andHint =
-  "For wind AND waves together, call with both filters on and minSessionHours 0, then keep only hourly entries meeting both.";
-
-export const orDisclosure =
-  "When the user wants both, tell them the service and calendar feeds match wind OR waves, so a subscription cannot require both.";
+export const andHint = plain(caveats.windAndWaves);
+export const orDisclosure = plain(caveats.subscriptionOr);
 
 const horizons = {
   openmeteo: "Open-Meteo data covers about 7 days ahead",

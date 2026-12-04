@@ -116,6 +116,7 @@ test("returns the API forecast with local times and applicable notes", async () 
   ]);
   const notes = result.structuredContent!.notes.join("\n");
   expect(notes).toContain("meets the wind range or the selected wave thresholds");
+  expect(notes).toContain("keep sessions whose matchType is both");
   expect(notes).toContain("CC BY 4.0");
   expect(notes).toContain("Open-Meteo data covers about 7 days ahead.");
   expect(notes).not.toContain("Windguru data covers");

@@ -101,11 +101,13 @@ Numeric IDs request Windguru directly. Open-Meteo can fall back to the correspon
 <!-- generated:wind-qualification -->
 
 - With both filters enabled, an hour qualifies when it meets the wind range or the selected wave thresholds. Use `matchType` to identify which filters matched.
+- For wind AND waves, enable both filters and keep sessions whose `matchType` is `both`; `minSessionHours` applies to them. Fetch each spot separately, since a multi-spot feed can drop overlapping matches.
+- A calendar feed with both filters also contains wind-only and wave-only events, so tell a user who wants both that a subscription cannot require both.
 
 <!-- /generated -->
 
 - Enable at least one filter to get matches. For wave-only results, use `windEnabled=false&waveEnabled=true`. Missing wave data rules out a wave match, while wind can still qualify.
-- For wind **AND** waves, explain the subscription uses OR. Fetch with both filters enabled and `minSessionHours=0`, then keep only samples in `hourly` that meet both requirements and group matching hours if needed. Direction and gust limits also require hourly post-filtering.
+- Direction and gust limits require filtering the `hourly` samples yourself.
 - Only future daylight samples qualify. Sessions are clipped to sunrise and sunset before the minimum-duration check. Open-Meteo covers about seven days. Windguru models cover 7–15 days depending on the model.
 
 <!-- generated:overlapping-spots -->
