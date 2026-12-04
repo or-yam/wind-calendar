@@ -4,7 +4,7 @@ Run 2026-12-04 against local dev `/mcp` (`pnpm exec vite`, Open-Meteo live), no 
 Claude Code headless: `claude -p "<prompt>" --mcp-config <http config> --strict-mcp-config --tools "" --allowedTools "mcp__wind-calendar__*"`, run from a scratch directory with stdin closed.
 Claude Code passes `structuredContent` to the model, so the model sees hourly data and notes.
 
-Subscription URLs point to `localhost` because of the local run. Every agent flagged that Google and Outlook can't reach it. That's a test artifact, not a failure.
+Prompts 3 and 7 were rerun with `WIND_CALENDAR_API_BASE=https://wind-calendar.vercel.app` so subscription URLs are real HTTPS feeds (verified `200 text/calendar`). With the localhost base, agents correctly warned that Google and Outlook can't reach `localhost`.
 
 | #   | Prompt                                     | Result | Reason                                                                                                                                                                                       |
 | --- | ------------------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
