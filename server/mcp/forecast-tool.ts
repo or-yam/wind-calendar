@@ -1,7 +1,7 @@
 import { Effect, Match } from "effect";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import type { ForecastResponse } from "../../shared/forecast-types.js";
-import type { ForecastApiError } from "../errors.js";
+import { ForecastApiRejected, type ForecastApiError } from "../errors.js";
 import { apiHeaders, resolveApiBase } from "./api-base.js";
 import { fetchForecast } from "./forecast-api.js";
 import { forecastOutputSchema, type ForecastOutput } from "./forecast-output.js";
@@ -10,6 +10,7 @@ import { andHint, forecastNotes } from "./notes.js";
 import { effectiveFilters, toQuery } from "./query.js";
 import { filterInputSchema, type FilterInput } from "./schemas.js";
 import { summarize, toolError } from "./tool-result.js";
+import { validateQuery } from "./validate-query.js";
 
 const description = `Wind and wave forecast sessions for 1–3 Israeli spots over the next ~7 days, with Israel local times and hourly data. Filters combine with OR. ${andHint} Wave-only: windEnabled false, waveEnabled true. To compare models or spots, call once per model or spot with identical filters.`;
 
@@ -41,8 +42,11 @@ const errorResult = Match.type<ForecastApiError>().pipe(
 );
 
 export function runForecast(input: FilterInput, base: string): Promise<CallToolResult> {
-  const url = `${base}/api/forecast?${toQuery(input, { explicit: false })}`;
-  return fetchForecast(url, apiHeaders(base)).pipe(
+  const query = toQuery(input, { explicit: false });
+  const url = `${base}/api/forecast?${query}`;
+  return validateQuery(query).pipe(
+    Effect.mapError(({ message }) => new ForecastApiRejected({ message })),
+    Effect.andThen(fetchForecast(url, apiHeaders(base))),
     Effect.map((response) => {
       const output = withLocalTimes(response, forecastNotes(effectiveFilters(input), response));
       return { structuredContent: output, content: [summarize(output)] };

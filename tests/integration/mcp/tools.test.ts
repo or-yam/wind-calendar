@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { mcpHandler } from "../../../server/mcp/server";
 
 type ToolResult = {
@@ -73,7 +73,16 @@ function mockFetch(response: () => Response | Promise<Response>) {
   return vi.spyOn(globalThis, "fetch").mockImplementation(async () => response());
 }
 
-afterEach(() => vi.restoreAllMocks());
+beforeEach(() => {
+  vi.stubEnv("WIND_CALENDAR_API_BASE", "");
+  vi.stubEnv("VERCEL_ENV", "");
+  vi.stubEnv("VERCEL_URL", "");
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+});
 
 test("an unknown spot is a tool error listing valid IDs, not a protocol error", async () => {
   const fetch = mockFetch(() => json(forecast([])));
@@ -147,4 +156,45 @@ test.each([
   expect(result.isError).toBe(true);
   expect(result.content[0]!.text).toContain(message);
   expect(result.structuredContent).toBeUndefined();
+});
+
+test.each([
+  [{ windMin: 40 }, "windMin must be less than windMax"],
+  [{ waveEnabled: true, waveHeightMin: 3 }, "waveHeightMin must be less than waveHeightMax"],
+])("get_forecast rejects %o with the API parser's message", async (filters, message) => {
+  const fetch = mockFetch(() => json(forecast([])));
+  const result = await callTool("get_forecast", { locations: ["herzliya"], ...filters });
+  expect(result.isError).toBe(true);
+  expect(result.content[0]!.text).toBe(`Invalid forecast request: ${message}`);
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+test.each([
+  [{ windMin: 40 }, "windMin must be less than windMax"],
+  [
+    { windEnabled: false, waveEnabled: true, waveHeightMin: 3 },
+    "waveHeightMin must be less than waveHeightMax",
+  ],
+])("get_calendar_subscription rejects %o instead of linking a 400", async (filters, message) => {
+  const result = await callTool("get_calendar_subscription", {
+    locations: ["bat-galim"],
+    ...filters,
+  });
+  expect(result.isError).toBe(true);
+  expect(result.content[0]!.text).toBe(`Invalid calendar request: ${message}`);
+  expect(result.structuredContent).toBeUndefined();
+});
+
+test("get_calendar_subscription returns a URL the API parser accepts", async () => {
+  const result = await callTool("get_calendar_subscription", {
+    locations: ["bat-galim", "sea-of-galilee"],
+    windEnabled: false,
+    waveEnabled: true,
+    waveHeightMin: 1,
+    waveHeightMax: 20,
+  });
+  expect(result.isError).toBeFalsy();
+  expect(result.structuredContent!.httpsUrl).toContain(
+    "locations=bat-galim&locations=sea-of-galilee",
+  );
 });

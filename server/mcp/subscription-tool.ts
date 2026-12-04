@@ -5,7 +5,8 @@ import { resolveApiBase } from "./api-base.js";
 import { describeFilters, orDisclosure } from "./notes.js";
 import { effectiveFilters, toQuery } from "./query.js";
 import { filterInputSchema, type FilterInput } from "./schemas.js";
-import { text } from "./tool-result.js";
+import { text, toolError } from "./tool-result.js";
+import { queryError } from "./validate-query.js";
 
 const description =
   "Calendar subscription (ICS feed) URL for forecast windows at 1–3 Israeli spots, with Apple, Google and Outlook setup steps. Takes the same filters as get_forecast; wave-only: windEnabled false, waveEnabled true. The user adds the feed in their calendar app; report it as added only after they confirm.";
@@ -54,6 +55,8 @@ export function registerSubscriptionTool(server: McpServer): void {
     },
     (input, ctx) => {
       const subscription = buildSubscription(input, resolveApiBase(ctx.http?.req));
+      const error = queryError(new URL(subscription.httpsUrl).searchParams);
+      if (error) return toolError(`Invalid calendar request: ${error}`);
       return {
         structuredContent: subscription,
         content: [text(JSON.stringify(subscription, null, 2))],
