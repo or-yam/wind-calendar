@@ -36,6 +36,11 @@ export function forecastNotes(f: EffectiveFilters, response: ForecastResponse): 
 
   if (f.locations.length > 1) notes.push(plain(caveats.overlappingSpots));
 
+  const missing = response.sessions.some(({ hourly }) =>
+    hourly.some((h) => h.waveHeight == null || h.swellHeight == null),
+  );
+  if (missing) notes.push(plain(caveats.missingData));
+
   const fallbacks = Object.entries(response.meta.dataSources)
     .filter(([, source]) => source === "windguru" && f.model.startsWith("om_"))
     .map(([spot]) => spot);

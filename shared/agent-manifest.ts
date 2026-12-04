@@ -60,6 +60,8 @@ export const models: readonly AgentModel[] = Object.values(MODELS).map(({ id, na
 export const caveats = {
   windOrWaves:
     "With both filters enabled, an hour qualifies when it meets the wind range or the selected wave thresholds. Use `matchType` to identify which filters matched.",
+  missingData:
+    "Values in `hourly` can be `null`. A wave or swell aggregate of 0 can mean missing data, so check the hourly values before describing the sea as flat.",
   emptySessions:
     "A successful response with an empty `sessions` array means no forecast sessions matched. Keep conclusions scoped to the active filters and offer to relax them.",
   overlappingSpots:

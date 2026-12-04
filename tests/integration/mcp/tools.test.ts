@@ -120,6 +120,21 @@ test("returns the API forecast with local times and applicable notes", async () 
   expect(result.content[0]!.text).toContain("2026-10-25T01:00+03:00");
 });
 
+test("omits missing wave and swell data from the summary and flags it in notes", async () => {
+  const withSwell = {
+    ...session,
+    swell: { avgHeight: 0.8, avgPeriod: 9 },
+    hourly: session.hourly.map((h) => ({ ...h, swellHeight: 0.8, swellPeriod: 9 })),
+  };
+  mockFetch(() => json(forecast([session, withSwell])));
+  const result = await callTool("get_forecast", { locations: ["herzliya"] });
+  const [missingLine, swellLine] = result.content[0]!.text.split("\n").slice(1, 3);
+
+  expect(missingLine).toMatch(/gusts 24 kn$/);
+  expect(swellLine).toMatch(/gusts 24 kn; swell 0.8 m\/9 s$/);
+  expect(result.structuredContent!.notes.join("\n")).toContain("can mean missing data");
+});
+
 test("an empty result explains the active filters", async () => {
   mockFetch(() => json(forecast([])));
   const result = await callTool("get_forecast", { locations: ["herzliya"], windMin: 25 });

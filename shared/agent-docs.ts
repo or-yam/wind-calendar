@@ -68,6 +68,7 @@ export function renderAgentSkill(skill: string): string {
     models: renderModelsTable(),
     "wind-qualification": `- ${caveats.windOrWaves}`,
     "overlapping-spots": `- ${caveats.overlappingSpots}`,
+    "missing-data": `- ${caveats.missingData}`,
     interpretation: [
       `- ${caveats.emptySessions}`,
       `- ${caveats.forecastSafety}`,

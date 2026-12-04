@@ -1,5 +1,7 @@
 import type { CallToolResult, TextContent } from "@modelcontextprotocol/server";
+import type { HourlyCondition } from "../../shared/forecast-types.js";
 import type { ForecastOutput } from "./forecast-output.js";
+import { hasSwellData, hasWaveData } from "./missing-data.js";
 
 export function toolError(message: string): CallToolResult {
   return { isError: true, content: [{ type: "text", text: message }] };
@@ -10,17 +12,19 @@ export function text(value: string): TextContent {
 }
 
 function sessionLine(session: ForecastOutput["sessions"][number]): string {
-  const { wind, wave, swell } = session as unknown as {
+  const { wind, wave, swell, hourly } = session as unknown as {
     wind: { min: number; max: number; gustMax: number; direction: string };
     wave: { avgHeight: number; avgPeriod: number };
     swell: { avgHeight: number; avgPeriod: number };
+    hourly: HourlyCondition[];
   };
   const endTime = session.endLocal.slice(11);
-  return (
-    `- ${session.location.id} ${session.weekdayLocal} ${session.startLocal} → ${endTime} (${session.matchType}): ` +
-    `wind ${wind.min}–${wind.max} kn ${wind.direction}, gusts ${wind.gustMax} kn; ` +
-    `waves ${wave.avgHeight} m/${wave.avgPeriod} s; swell ${swell.avgHeight} m/${swell.avgPeriod} s`
-  );
+  const parts = [
+    `wind ${wind.min}–${wind.max} kn ${wind.direction}, gusts ${wind.gustMax} kn`,
+    hasWaveData(hourly) && `waves ${wave.avgHeight} m/${wave.avgPeriod} s`,
+    hasSwellData(hourly) && `swell ${swell.avgHeight} m/${swell.avgPeriod} s`,
+  ].filter(Boolean);
+  return `- ${session.location.id} ${session.weekdayLocal} ${session.startLocal} → ${endTime} (${session.matchType}): ${parts.join("; ")}`;
 }
 
 /** Short text twin of the structured forecast for clients that only read text content. */

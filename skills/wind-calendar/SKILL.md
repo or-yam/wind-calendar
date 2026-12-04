@@ -20,7 +20,13 @@ If `wind-calendar` MCP tools are available, use them instead of raw HTTP.
 3. Fetch live sessions with `GET /api/forecast` and the requested query parameters. Use the defaults for settings the user leaves unspecified. For model comparisons, fetch each model separately with the same spot and filters. For spot comparisons, fetch each spot separately.
 4. Answer in the user's language. Report matching dates and time ranges in the requested date window with the spot, sustained wind range, gusts, direction, and available wave or swell data. Convert UTC timestamps with the IANA timezone `Asia/Jerusalem` (or the user's requested timezone) to account for daylight saving time, and label the timezone. Use knots for wind and gusts, meters for wave and swell height, and seconds for periods.
 
-Values in `hourly` can be `null`. A zero wave or swell aggregate can indicate missing data. Check hourly availability before describing conditions as calm. `meta.generatedAt` gives the response generation time. Model run times are separate.
+<!-- generated:missing-data -->
+
+- Values in `hourly` can be `null`. A wave or swell aggregate of 0 can mean missing data, so check the hourly values before describing the sea as flat.
+
+<!-- /generated -->
+
+`meta.generatedAt` gives the response generation time. Model run times are separate.
 
 ## Spots
 

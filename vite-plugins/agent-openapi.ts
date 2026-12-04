@@ -68,7 +68,7 @@ export const openApiDocument = {
       get: {
         operationId: "getForecast",
         summary: "Get matching wind and wave forecast sessions",
-        description: `${caveats.windOrWaves} ${caveats.emptySessions}`,
+        description: `${caveats.windOrWaves} ${caveats.emptySessions} ${caveats.missingData}`,
         parameters,
         responses: {
           "200": {
