@@ -23,7 +23,7 @@ export function registerSpotsTool(server: McpServer): void {
       description:
         "Supported Israeli wind and wave spots: ID, English name, Hebrew name, region. Use it to map the user's spot words in any language to an ID, or to suggest nearby spots for an unsupported one.",
       outputSchema,
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, openWorldHint: false },
     },
     () => {
       const result = listSpots();

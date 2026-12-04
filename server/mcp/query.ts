@@ -20,6 +20,7 @@ export function effectiveFilters(input: FilterInput): EffectiveFilters {
   for (const { name, default: fallback } of filterParams) {
     values[name] = input[name] ?? fallback;
   }
+  values.model = String(values.model);
   return values as EffectiveFilters;
 }
 

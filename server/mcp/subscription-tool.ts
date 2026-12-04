@@ -38,7 +38,7 @@ export function buildSubscription(input: FilterInput, base: string): Subscriptio
       ...(filters.windEnabled && filters.waveEnabled
         ? [`${caveats.windOrWaves.replaceAll("`", "")} ${orDisclosure}`]
         : []),
-      "The feed is cached up to 6 hours and calendar apps poll on their own schedule. To change filters, replace the subscription URL.",
+      "Calendar apps refresh subscriptions on their own schedule, so updates can lag by hours. To change filters, replace the subscription URL.",
     ],
   };
 }
@@ -51,7 +51,7 @@ export function registerSubscriptionTool(server: McpServer): void {
       description,
       inputSchema: filterInputSchema,
       outputSchema,
-      annotations: { readOnlyHint: true, openWorldHint: true },
+      annotations: { readOnlyHint: true, openWorldHint: false },
     },
     (input, ctx) => {
       const subscription = buildSubscription(input, resolveApiBase(ctx.http?.req));

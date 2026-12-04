@@ -229,3 +229,11 @@ test("get_calendar_subscription returns a URL the API parser accepts", async () 
     "locations=bat-galim&locations=sea-of-galilee",
   );
 });
+
+test("accepts numeric Windguru model IDs", async () => {
+  const fetch = mockFetch(() => json(forecast([])));
+  const result = await callTool("get_forecast", { locations: ["herzliya"], model: 117 });
+  expect(result.isError).toBeFalsy();
+  expect(String(fetch.mock.calls[0]![0])).toContain("model=117");
+  expect(result.structuredContent!.notes.join("\n")).toContain("model 117");
+});

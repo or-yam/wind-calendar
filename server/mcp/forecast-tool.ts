@@ -33,11 +33,13 @@ const errorResult = Match.type<ForecastApiError>().pipe(
   Match.tag("ForecastApiRejected", (e) => toolError(`Invalid forecast request: ${e.message}`)),
   Match.tag("ForecastApiRateLimited", (e) =>
     toolError(
-      `Forecast API rate limit reached. Retry after ${e.retryAfterSeconds ?? 60} seconds; do not report this as no wind.`,
+      `Forecast API rate limit reached. Retry after ${e.retryAfterSeconds ?? 60} seconds and report the forecast as temporarily unavailable until then.`,
     ),
   ),
   Match.tag("ForecastApiUnavailable", () =>
-    toolError("Forecast unavailable right now. Do not report this as no wind; try again later."),
+    toolError(
+      "Forecast unavailable right now. Tell the user the forecast could not be fetched and try again later.",
+    ),
   ),
   Match.exhaustive,
 );

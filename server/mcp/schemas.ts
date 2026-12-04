@@ -3,6 +3,7 @@ import { locations, models, params, type AgentParameter } from "../../shared/age
 
 export const locationIds = locations.map(({ id }) => id) as [string, ...string[]];
 const modelIds = models.map(({ id }) => String(id)) as [string, ...string[]];
+const numericModelIds = models.flatMap(({ id }) => (typeof id === "number" ? [id] : []));
 const modelList = models
   .map(
     ({ id, name, provider }) =>
@@ -30,7 +31,8 @@ function describe(param: AgentParameter): string {
 
 function filterSchema(param: AgentParameter): z.ZodType {
   if (param.type === "boolean") return z.boolean();
-  if (param.name === "model") return z.enum(modelIds);
+  // Numeric Windguru IDs are accepted as numbers too; queries stringify every value.
+  if (param.name === "model") return z.union([z.enum(modelIds), z.literal(numericModelIds)]);
   if (param.type === "enum") return z.enum((param.enum ?? []).map(String) as [string, ...string[]]);
 
   let schema = z.number();
