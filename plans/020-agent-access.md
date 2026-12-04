@@ -81,20 +81,22 @@ Each phase ends on its gate; do not start the next phase with a red gate.
 ### P2: Static discovery (build step)
 
 New Vite plugin `vite-plugins/agent-assets.ts` (pattern: `csp.ts`; Vite bundles the config, so imports resolve). It uses the manifest/renderer and:
+
 - `generateBundle`: `emitFile` each asset below (no gitignored `public/` outputs, no dot-directory copy risk);
 - `configureServer`: serves the same assets in dev via middleware.
 
 First confirm the nitro Vercel preset serves Vite-emitted client assets as static files, `.well-known/` paths included.
 
-| Path | Content |
-|---|---|
-| `/llms.txt` | llmstxt.org format: one-paragraph summary (EN + one HE line), links to SKILL.md, OpenAPI, MCP URL, 2 example calls |
-| `/llms-full.txt` | SKILL.md + references concatenated |
-| `/.well-known/agent-skills/index.json` | Cloudflare Agent Skills Discovery RFC v0.2.0: `$schema`, `skills[]` with `name`, `type: "skill-md"`, `description`, `url`, `digest` (`sha256:` of served bytes) |
-| `/.well-known/agent-skills/wind-calendar/SKILL.md` (+ `references/`) | copy of `skills/wind-calendar/` |
-| `/openapi.json` | OpenAPI 3.1 for `/api/forecast` and `/api/calendar`, from the manifest |
+| Path                                                                 | Content                                                                                                                                                         |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/llms.txt`                                                          | llmstxt.org format: one-paragraph summary (EN + one HE line), links to SKILL.md, OpenAPI, MCP URL, 2 example calls                                              |
+| `/llms-full.txt`                                                     | SKILL.md + references concatenated                                                                                                                              |
+| `/.well-known/agent-skills/index.json`                               | Cloudflare Agent Skills Discovery RFC v0.2.0: `$schema`, `skills[]` with `name`, `type: "skill-md"`, `description`, `url`, `digest` (`sha256:` of served bytes) |
+| `/.well-known/agent-skills/wind-calendar/SKILL.md` (+ `references/`) | copy of `skills/wind-calendar/`                                                                                                                                 |
+| `/openapi.json`                                                      | OpenAPI 3.1 for `/api/forecast` and `/api/calendar`, from the manifest                                                                                          |
 
 Also:
+
 - `index.html` `<head>`: `<link rel="alternate" type="text/markdown" href="/llms.txt">` and `<link rel="service-desc" type="application/json" href="/openapi.json">`; a `<noscript>` line pointing agents to `/llms.txt`.
 - **Fix the SPA catch-all** in `nitro.config.ts`. The `renderer` option (`{ handler?, static?, template? }`, or `false`) controls the fallback. Set `renderer.handler` to a small handler that serves the `index.html` template for `/` (and `/index.html`) and returns a plain 404 for everything else. That covers `/.well-known/oauth-*` without listing paths. Verify the handler semantics against the installed Nitro RC (`node_modules/nitro/dist/types/index.d.mts`, `renderer`). If a custom handler fights the Vite integration, fall back to explicit Nitro routes that return 404 for `/.well-known/oauth-protected-resource{,/mcp}` and `/.well-known/oauth-authorization-server`. Specific routes beat the catch-all.
 - Content types: `.md` → `text/markdown; charset=utf-8`, `llms*.txt` → `text/plain; charset=utf-8`, CORS `*` on all of these.
@@ -116,6 +118,7 @@ Also:
 6. Tests: tool schemas are derived from the manifest; `get_forecast` with an invalid spot returns a tool error with valid IDs, not a protocol error; local-time formatting across DST (last Friday of March, last Sunday of October); happy path with `fetch` mocked.
 
 **Gate:**
+
 - MCP Inspector (`pnpm dlx @modelcontextprotocol/inspector`) lists tools and calls each one against the preview.
 - **Real connects:** Claude.ai custom connector (authless) and ChatGPT developer mode ("No authentication") both connect, and the P1 eval prompts pass in both, in EN and HE.
 
