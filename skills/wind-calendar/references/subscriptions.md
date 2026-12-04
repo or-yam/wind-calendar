@@ -15,5 +15,5 @@ To change filters, replace the saved subscription URL where supported. Otherwise
 
 ## ICS details
 
-The feed is `text/calendar; charset=utf-8`. Unfold continuation lines and decode text escapes. Event titles vary by match type and may omit wave height.
+The feed is `text/calendar; charset=utf-8`. Unfold continuation lines and decode text escapes. Each event `SUMMARY` starts with the spot name, and `LOCATION` holds the spot name. The rest of the title varies by match type and may omit wave height.
 `DTSTART` and `DTEND` are UTC (ending in `Z`) and display in the calendar's timezone. The description shows the spot and hourly conditions in `Asia/Jerusalem`.

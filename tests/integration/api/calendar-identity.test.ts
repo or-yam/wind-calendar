@@ -51,7 +51,7 @@ describe("calendar API event identity", () => {
     const entries = readIcsEvents(refreshed.body);
     expect(entries).toHaveLength(1);
     expect(entries[0].UID).toBe(original.UID);
-    expect(entries[0].SUMMARY).toContain("Wind 20kn");
+    expect(entries[0].SUMMARY).toContain("► 20kn");
     expect(entries[0].DESCRIPTION).toContain("20kn  gusts 26kn");
     expect(entries[0].SUMMARY).not.toBe(original.SUMMARY);
     expect(entries[0].DESCRIPTION).not.toBe(original.DESCRIPTION);

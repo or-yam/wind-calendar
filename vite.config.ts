@@ -31,7 +31,7 @@ export default defineConfig(({ command, mode }) => {
       nitro(),
       agentAssets(getAgentAssets),
       react(),
-      babel({ presets: [reactCompilerPreset({ compilationMode: "annotation" })] }),
+      babel({ presets: [reactCompilerPreset()] }),
       tailwindcss(),
       injectCSP(errorReportingOrigin),
       portless(),
