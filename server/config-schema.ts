@@ -1,4 +1,5 @@
 import { Result, Schema, SchemaIssue, SchemaTransformation } from "effect";
+import { LOCATION_COUNT, SESSION_HOURS, WAVE_SOURCES } from "../shared/forecast-constraints.js";
 import { LOCATIONS } from "../shared/locations.js";
 import { MODELS, isValidModelId, type ModelId } from "../shared/models.js";
 
@@ -19,8 +20,10 @@ export function decodeConfigValue<S extends Schema.ConstraintDecoder<unknown>>(
 
 export const LocationsSchema = Schema.Array(Schema.String)
   .check(
-    Schema.isMinLength(1, { message: "At least one location is required" }),
-    Schema.isMaxLength(3, { message: "A maximum of 3 locations is allowed" }),
+    Schema.isMinLength(LOCATION_COUNT.min, { message: "At least one location is required" }),
+    Schema.isMaxLength(LOCATION_COUNT.max, {
+      message: `A maximum of ${LOCATION_COUNT.max} locations is allowed`,
+    }),
   )
   .pipe(
     Schema.decodeTo(
@@ -52,8 +55,8 @@ function floatParam(key: string) {
 
 export const MinSessionHoursSchema = floatParam("minSessionHours").check(
   Schema.isBetween(
-    { minimum: 0, maximum: 24 },
-    { message: "minSessionHours must be between 0 and 24" },
+    { minimum: SESSION_HOURS.min, maximum: SESSION_HOURS.max },
+    { message: `minSessionHours must be between ${SESSION_HOURS.min} and ${SESSION_HOURS.max}` },
   ),
 );
 
@@ -77,7 +80,7 @@ export const ModelSchema = Schema.String.check(
   Schema.decodeTo(ModelIdSchema),
 );
 
-const WaveSource = Schema.Literals(["total", "swell"]);
+const WaveSource = Schema.Literals(WAVE_SOURCES);
 export const WaveSourceSchema = Schema.String.check(
   Schema.makeFilter(
     (raw) =>
