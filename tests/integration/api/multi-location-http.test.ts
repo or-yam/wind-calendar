@@ -81,9 +81,9 @@ describe.each([
       expect(ics.headers["x-fallback-used"]).toBeUndefined();
       const events = readIcsEvents(ics.body);
       expect(events.map((event) => [event.DTSTART, event.DTEND, event.SUMMARY])).toEqual([
-        ["20260615T030000Z", "20260615T080000Z", "► Wind 21-24kn W — Tel Aviv"],
-        ["20260615T100000Z", "20260615T120000Z", "► Wind 22kn W — Beit Yanai"],
-        ["20260615T140000Z", "20260615T160000Z", "► Wind 20kn W — Herzliya"],
+        ["20260615T030000Z", "20260615T080000Z", "Tel Aviv ► 21-24kn W"],
+        ["20260615T100000Z", "20260615T120000Z", "Beit Yanai ► 22kn W"],
+        ["20260615T140000Z", "20260615T160000Z", "Herzliya ► 20kn W"],
       ]);
       expect(events.map((event) => event.DESCRIPTION.split("\n")[0])).toEqual([
         "Location: Tel Aviv",
@@ -146,6 +146,6 @@ describe.each([
     expect(ics.statusCode).toBe(200);
     expect(
       readIcsEvents(ics.body).map((event) => [event.DTSTART, event.DTEND, event.SUMMARY]),
-    ).toEqual([["20260615T030000Z", "20260615T080000Z", "► Wind 21-24kn W — Tel Aviv"]]);
+    ).toEqual([["20260615T030000Z", "20260615T080000Z", "Tel Aviv ► 21-24kn W"]]);
   });
 });

@@ -30,29 +30,28 @@ function formatWindPart(session: LocationSession): string {
   const windMin = Math.round(session.windMin);
   const windMax = Math.round(session.windMax);
   const wind = windMin === windMax ? `${windMin}kn` : `${windMin}-${windMax}kn`;
-  return `Wind ${wind} ${session.dominantDirection}`;
-}
-
-function formatWaveCore(session: LocationSession): string {
-  const height = session.waveAvg.toFixed(1);
-  const period = session.wavePeriodAvg > 0 ? ` ${Math.round(session.wavePeriodAvg)}s` : "";
-  return `${height}m${period} ${session.waveDominantDirection}`;
+  return `${WIND_ICON} ${wind} ${session.dominantDirection}`;
 }
 
 function formatWavePart(session: LocationSession): string {
-  return `Waves ${formatWaveCore(session)}`;
+  const height = session.waveAvg.toFixed(1);
+  const period = session.wavePeriodAvg > 0 ? ` ${Math.round(session.wavePeriodAvg)}s` : "";
+  return `${WAVE_ICON} ${height}m${period} ${session.waveDominantDirection}`;
+}
+
+function formatConditions(session: LocationSession): string {
+  switch (session.matchType) {
+    case "wind":
+      return formatWindPart(session);
+    case "wave":
+      return formatWavePart(session);
+    case "both":
+      return `${formatWindPart(session)} | ${formatWavePart(session)}`;
+  }
 }
 
 function formatTitle(session: LocationSession): string {
-  const suffix = ` — ${session.location.label}`;
-  switch (session.matchType) {
-    case "wind":
-      return `${WIND_ICON} ${formatWindPart(session)}${suffix}`;
-    case "wave":
-      return `${WAVE_ICON} ${formatWavePart(session)}${suffix}`;
-    case "both":
-      return `${WIND_ICON}${WAVE_ICON} ${formatWindPart(session)} | ${formatWaveCore(session)} waves${suffix}`;
-  }
+  return `${session.location.label} ${formatConditions(session)}`;
 }
 
 function formatDescription(session: LocationSession): string {
@@ -76,6 +75,7 @@ export function generateIcsEvents(sessions: LocationSession[], _tz?: string): st
   const events: EventAttributes[] = sessions.map((session) => ({
     uid: `wind-calendar-v1/${encodeURIComponent(session.location.id)}/${session.start.getTime()}/${session.end.getTime()}@wind-calendar.vercel.app`,
     title: formatTitle(session),
+    location: session.location.label,
     start: dateToTuple(session.start, "UTC") as DateArray,
     startInputType: "utc" as const,
     startOutputType: "utc" as const,

@@ -41,7 +41,8 @@ describe.each([
     expect(events[0]).toMatchObject({
       DTSTART: "20260615T030000Z",
       DTEND: "20260615T060000Z",
-      SUMMARY: "► Wind 14-20kn W — Beit Yanai",
+      SUMMARY: "Beit Yanai ► 14-20kn W",
+      LOCATION: "Beit Yanai",
       DESCRIPTION: [
         "Location: Beit Yanai",
         `06:00  14kn  gusts 21kn  W  waves 1.2m${marine ? " 6s" : ""}`,
@@ -52,7 +53,7 @@ describe.each([
     expect(events[1]).toMatchObject({
       DTSTART: "20260615T100000Z",
       DTEND: "20260615T120000Z",
-      SUMMARY: "► Wind 16-17kn W — Beit Yanai",
+      SUMMARY: "Beit Yanai ► 16-17kn W",
       DESCRIPTION: [
         "Location: Beit Yanai",
         `13:00  16kn  gusts 23kn  W  waves 0.3m${marine ? " 4s" : ""}`,
