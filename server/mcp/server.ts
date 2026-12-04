@@ -1,4 +1,6 @@
-import { createMcpHandler } from "mcp-handler";
+import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
+import { errorDetails } from "../utils/error-details.js";
+import { writeLog } from "../utils/logging.js";
 import { registerForecastTool } from "./forecast-tool.js";
 import { registerSpotsTool } from "./spots-tool.js";
 import { registerSubscriptionTool } from "./subscription-tool.js";
@@ -9,16 +11,20 @@ const instructions = [
   "Answer in the user's language using the local times provided; forecasts are not safety advice.",
 ].join("\n");
 
-export const mcpHandler = createMcpHandler(
-  (server) => {
-    registerSpotsTool(server);
-    registerForecastTool(server);
-    registerSubscriptionTool(server);
-  },
-  {
-    serverInfo: { name: "wind-calendar", version: "1.0.0" },
-    instructions,
-    maxSubscriptions: 0,
-    telemetry: false,
-  },
-);
+function createServer(): McpServer {
+  const server = new McpServer({ name: "wind-calendar", version: "1.0.0" }, { instructions });
+  registerSpotsTool(server);
+  registerForecastTool(server);
+  registerSubscriptionTool(server);
+  return server;
+}
+
+// Stateless: a fresh server per request, 2025-era clients served statelessly, and no
+// `subscriptions/listen` streams, so nothing holds a serverless connection open.
+const handler = createMcpHandler(createServer, {
+  legacy: "stateless",
+  maxSubscriptions: 0,
+  onerror: (error) => writeLog("warning", "mcp_handler_error", errorDetails(error)),
+});
+
+export const mcpHandler = (request: Request): Promise<Response> => handler.fetch(request);
