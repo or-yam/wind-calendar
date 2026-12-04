@@ -2,6 +2,7 @@ import { Effect, Match } from "effect";
 import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
 import type { ForecastResponse } from "../../shared/forecast-types.js";
 import { ForecastApiRejected, type ForecastApiError } from "../errors.js";
+import { runLoggedEffect } from "../utils/logging.js";
 import { apiHeaders, resolveApiBase } from "./api-base.js";
 import { fetchForecast } from "./forecast-api.js";
 import { forecastOutputSchema, type ForecastOutput } from "./forecast-output.js";
@@ -52,7 +53,7 @@ export function runForecast(input: FilterInput, base: string): Promise<CallToolR
       return { structuredContent: output, content: [summarize(output)] };
     }),
     Effect.catch((error) => Effect.succeed(errorResult(error))),
-    Effect.runPromise,
+    runLoggedEffect,
   );
 }
 

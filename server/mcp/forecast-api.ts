@@ -31,6 +31,19 @@ export function fetchForecast(
   url: string,
   headers: Record<string, string>,
 ): Effect.Effect<ForecastResponse, ForecastApiError> {
+  return request(url, headers).pipe(
+    Effect.tapErrorTag("ForecastApiUnavailable", (error) =>
+      Effect.logWarning("mcp_forecast_unavailable").pipe(
+        Effect.annotateLogs({ url, errorTag: error._tag, errorMessage: error.message }),
+      ),
+    ),
+  );
+}
+
+function request(
+  url: string,
+  headers: Record<string, string>,
+): Effect.Effect<ForecastResponse, ForecastApiError> {
   return Effect.gen(function* () {
     const response = yield* providerFetch(url, { headers, timeoutMs: TIMEOUT_MS }).pipe(
       Effect.mapError((cause) => new ForecastApiUnavailable({ message: cause.message, cause })),
@@ -44,7 +57,7 @@ export function fetchForecast(
     if (response.status === 429) {
       const retryAfter = Number(response.headers.get("retry-after"));
       yield* Effect.logWarning("mcp_forecast_rate_limited").pipe(
-        Effect.annotateLogs({ url, retryAfter }),
+        Effect.annotateLogs({ url, retryAfter, errorTag: "ForecastApiRateLimited" }),
       );
       return yield* new ForecastApiRateLimited({
         message: apiMessage(body) ?? "Too many requests",
