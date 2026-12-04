@@ -12,6 +12,9 @@ const config = defineConfig({
     "/api/**": {
       cors: true,
     },
+    "/mcp": {
+      cors: true,
+    },
   },
 });
 
