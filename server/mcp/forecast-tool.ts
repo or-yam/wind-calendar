@@ -1,0 +1,67 @@
+import { Effect, Match } from "effect";
+import type { CallToolResult, McpServer } from "@modelcontextprotocol/server";
+import type { ForecastResponse } from "../../shared/forecast-types.js";
+import type { ForecastApiError } from "../errors.js";
+import { apiHeaders, resolveApiBase } from "./api-base.js";
+import { fetchForecast } from "./forecast-api.js";
+import { forecastOutputSchema, type ForecastOutput } from "./forecast-output.js";
+import { LOCAL_TIME_ZONE, toLocalIso, toLocalWeekday } from "./local-time.js";
+import { andHint, forecastNotes } from "./notes.js";
+import { effectiveFilters, toQuery } from "./query.js";
+import { filterInputSchema, type FilterInput } from "./schemas.js";
+import { summarize, toolError } from "./tool-result.js";
+
+const description = `Wind and wave forecast sessions for 1–3 Israeli spots over the next ~7 days, with Israel local times and hourly data. Filters combine with OR. ${andHint} Wave-only: windEnabled false, waveEnabled true. To compare models or spots, call once per model or spot with identical filters.`;
+
+function withLocalTimes(response: ForecastResponse, notes: string[]): ForecastOutput {
+  return {
+    meta: { ...response.meta, timeZone: LOCAL_TIME_ZONE },
+    sessions: response.sessions.map((session) => ({
+      ...session,
+      startLocal: toLocalIso(session.start),
+      endLocal: toLocalIso(session.end),
+      weekdayLocal: toLocalWeekday(session.start),
+      hourly: session.hourly.map((hour) => ({ ...hour, timeLocal: toLocalIso(hour.time) })),
+    })),
+    notes,
+  };
+}
+
+const errorResult = Match.type<ForecastApiError>().pipe(
+  Match.tag("ForecastApiRejected", (e) => toolError(`Invalid forecast request: ${e.message}`)),
+  Match.tag("ForecastApiRateLimited", (e) =>
+    toolError(
+      `Forecast API rate limit reached. Retry after ${e.retryAfterSeconds ?? 60} seconds; do not report this as no wind.`,
+    ),
+  ),
+  Match.tag("ForecastApiUnavailable", () =>
+    toolError("Forecast unavailable right now. Do not report this as no wind; try again later."),
+  ),
+  Match.exhaustive,
+);
+
+export function runForecast(input: FilterInput, base: string): Promise<CallToolResult> {
+  const url = `${base}/api/forecast?${toQuery(input, { explicit: false })}`;
+  return fetchForecast(url, apiHeaders(base)).pipe(
+    Effect.map((response) => {
+      const output = withLocalTimes(response, forecastNotes(effectiveFilters(input), response));
+      return { structuredContent: output, content: [summarize(output)] };
+    }),
+    Effect.catch((error) => Effect.succeed(errorResult(error))),
+    Effect.runPromise,
+  );
+}
+
+export function registerForecastTool(server: McpServer): void {
+  server.registerTool(
+    "get_forecast",
+    {
+      title: "Get wind and wave forecast",
+      description,
+      inputSchema: filterInputSchema,
+      outputSchema: forecastOutputSchema,
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    (input, ctx) => runForecast(input, resolveApiBase(ctx.http?.req)),
+  );
+}
