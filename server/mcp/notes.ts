@@ -7,6 +7,9 @@ const plain = (text: string) => text.replaceAll("`", "");
 export const andHint =
   "For wind AND waves together, call with both filters on and minSessionHours 0, then keep only hourly entries meeting both.";
 
+export const orDisclosure =
+  "When the user wants both, tell them the service and calendar feeds match wind OR waves, so a subscription cannot require both.";
+
 export function describeFilters(f: EffectiveFilters): string {
   const active = [
     f.windEnabled && `wind ${f.windMin}–${f.windMax} kn`,
@@ -21,7 +24,8 @@ export function describeFilters(f: EffectiveFilters): string {
 /** Interpretation notes that apply to this forecast call. */
 export function forecastNotes(f: EffectiveFilters, response: ForecastResponse): string[] {
   const notes: string[] = [];
-  if (f.windEnabled && f.waveEnabled) notes.push(`${plain(caveats.windOrWaves)} ${andHint}`);
+  if (f.windEnabled && f.waveEnabled)
+    notes.push(`${plain(caveats.windOrWaves)} ${andHint} ${orDisclosure}`);
   if (!f.windEnabled && !f.waveEnabled) notes.push("Both filters are off, so nothing can match.");
 
   if (response.sessions.length === 0) {

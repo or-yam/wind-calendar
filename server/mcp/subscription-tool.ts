@@ -2,7 +2,7 @@ import { z } from "zod";
 import { caveats } from "../../shared/agent-manifest.js";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { resolveApiBase } from "./api-base.js";
-import { describeFilters } from "./notes.js";
+import { describeFilters, orDisclosure } from "./notes.js";
 import { effectiveFilters, toQuery } from "./query.js";
 import { filterInputSchema, type FilterInput } from "./schemas.js";
 import { text } from "./tool-result.js";
@@ -35,7 +35,7 @@ export function buildSubscription(input: FilterInput, base: string): Subscriptio
     notes: [
       describeFilters(filters),
       ...(filters.windEnabled && filters.waveEnabled
-        ? [caveats.windOrWaves.replaceAll("`", "")]
+        ? [`${caveats.windOrWaves.replaceAll("`", "")} ${orDisclosure}`]
         : []),
       "The feed is cached up to 6 hours and calendar apps poll on their own schedule. To change filters, replace the subscription URL.",
     ],
