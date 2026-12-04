@@ -1,6 +1,6 @@
 # Agent access: skill, discovery, MCP
 
-Status: **pending**. Planning only; nothing implemented.
+Status: **implemented on `feat/agent-access`, pending release**. P1–P3 and P4 steps 1–3 (README, UI section, `server.json`) are built and tested locally (unit/integration tests, MCP Inspector, headless Claude Code evals for skill-only and MCP-only). Still open: Vercel preview gate (P2), real Claude.ai/ChatGPT connector connects (P3), MCP Registry publish (P4, needs go-ahead).
 
 Baseline: `2680455` plus the dirty working tree (`package.json`, `pnpm-lock.yaml`, vite/vitest configs already modified; many untracked files). New deps touch `package.json` and the lockfile: stage only hunks this plan owns.
 
