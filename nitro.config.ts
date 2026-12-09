@@ -33,6 +33,9 @@ const config = defineConfig({
         { headers: { ...agentCors, "content-type": contentType } },
       ]),
     ),
+    "/mcp": {
+      cors: true,
+    },
   },
 });
 

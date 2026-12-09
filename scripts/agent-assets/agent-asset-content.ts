@@ -34,6 +34,7 @@ ${spots.join("\n")}
 
 - [Forecast and calendar subscription instructions](${BASE_URL}/${skillPath})
 - [OpenAPI schema for forecast and calendar requests](${BASE_URL}/${openApiPath})
+- [MCP endpoint (Streamable HTTP, no authentication)](${BASE_URL}/mcp)
 
 ## Example GET requests
 
