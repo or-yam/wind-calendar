@@ -229,3 +229,25 @@ export function classifyProviderError(
     Match.exhaustive,
   );
 }
+
+/** The public forecast API rejected the request (HTTP 400). */
+export class ForecastApiRejected extends Data.TaggedError("ForecastApiRejected")<{
+  readonly message: string;
+}> {}
+
+/** The public forecast API rate-limited the request (HTTP 429). */
+export class ForecastApiRateLimited extends Data.TaggedError("ForecastApiRateLimited")<{
+  readonly message: string;
+  readonly retryAfterSeconds?: number;
+}> {}
+
+/** The public forecast API failed, timed out or returned an unusable body. */
+export class ForecastApiUnavailable extends Data.TaggedError("ForecastApiUnavailable")<{
+  readonly message: string;
+  readonly cause?: unknown;
+}> {}
+
+export type ForecastApiError =
+  | ForecastApiRejected
+  | ForecastApiRateLimited
+  | ForecastApiUnavailable;

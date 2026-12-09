@@ -31,6 +31,7 @@ The server uses [Effect](https://effect.website/docs/v4). Client code does not.
 
 - **Errors** — typed `Data.TaggedError` classes live in `server/errors.ts`
   (`ProviderError`, `ForecastError`, `ConfigError`, `ExternalError`).
+  For MCP forecast API failures, reuse the `ForecastApi*` errors in `server/errors.ts`.
 - **Providers** — `server/windguru/*` and `server/open-meteo/*` return `Effect<A, ProviderError>`,
   built from the `server/utils/http.ts` helpers.
 - **Pipelines** — compose with `Effect.gen`; recover with `Effect.catch` / `Effect.catchTag` /

@@ -1,6 +1,7 @@
 import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import { errorDetails } from "../utils/error-details.js";
 import { writeLog } from "../utils/logging.js";
+import { registerForecastTool } from "./forecast-tool.js";
 import { registerSpotsTool } from "./spots-tool.js";
 
 const instructions = [
@@ -12,6 +13,7 @@ const instructions = [
 function createServer(): McpServer {
   const server = new McpServer({ name: "wind-calendar", version: "1.0.0" }, { instructions });
   registerSpotsTool(server);
+  registerForecastTool(server);
   return server;
 }
 
