@@ -14,6 +14,7 @@
     "fmt": "oxfmt --write .",
     "fmt:check": "oxfmt --check .",
     "test": "vitest run",
+    "agents:generate": "UPDATE_AGENT_DOCS=1 vitest run tests/unit/agents/agent-files-drift.test.ts",
     "test:rtl": "node --test tests/browser/switch-direction.test.mjs",
     "test:production-logs": "pnpm build && node --test tests/production/observability.test.mjs",
     "test:coverage": "vitest run --coverage",
