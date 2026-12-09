@@ -3,6 +3,7 @@ import { errorDetails } from "../utils/error-details.js";
 import { writeLog } from "../utils/logging.js";
 import { registerForecastTool } from "./forecast-tool.js";
 import { registerSpotsTool } from "./spots-tool.js";
+import { registerSubscriptionTool } from "./subscription-tool.js";
 
 const instructions = [
   "Wind Calendar: wind and wave forecasts and calendar feeds for Israeli windsurf, kitesurf, wing and surf spots.",
@@ -14,6 +15,7 @@ function createServer(): McpServer {
   const server = new McpServer({ name: "wind-calendar", version: "1.0.0" }, { instructions });
   registerSpotsTool(server);
   registerForecastTool(server);
+  registerSubscriptionTool(server);
   return server;
 }
 

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.or-yam/wind-calendar",
+  "title": "Wind Calendar",
+  "description": "Wind and wave forecasts for Israeli surf spots, with calendar subscription links.",
+  "version": "1.0.0",
+  "websiteUrl": "https://wind-calendar.vercel.app",
+  "repository": {
+    "url": "https://github.com/or-yam/wind-calendar",
+    "source": "github",
+    "id": "1169269467"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://wind-calendar.vercel.app/mcp"
+    }
+  ]
+}

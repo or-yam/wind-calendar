@@ -43,21 +43,21 @@ Paste the `webcal://` URL into your calendar app (Apple Calendar, Google Calenda
 
 ## For AI Agents
 
-This project provides a public API for wind forecast calendar feeds. AI agents can discover this functionality via the SKILL file, located at `skills/wind-calendar/SKILL.md`.
-
-To install the skill, use the following command:
+**Skill** (for coding agents that support skills):
 
 ```bash
 npx skills add https://github.com/or-yam/wind-calendar --skill wind-calendar
 ```
 
-**Quick Example:**
+Also discoverable at [`/.well-known/agent-skills/index.json`](https://wind-calendar.vercel.app/.well-known/agent-skills/index.json).
 
-```bash
-https://wind-calendar.vercel.app/api/calendar?locations=herzliya,beit-yanai&windMin=14
-```
+**MCP server** — `https://wind-calendar.vercel.app/mcp` (streamable HTTP, no authentication). Tools: `list_spots`, `get_forecast`, `get_calendar_subscription`.
 
-Returns an ICS calendar feed with windsurfing/kitesurfing sessions filtered by wind conditions.
+- **Claude** (web/desktop): Customize → Connectors → **+ Add** → **Add custom connector** → paste the URL → **Continue** → under **Sign-in method** choose **No sign-in** → **Add**. On Team/Enterprise an owner adds it first under Organization settings → Connectors. [Docs](https://support.claude.com/en/articles/11175166)
+- **ChatGPT** (web): [Plugins](https://chatgpt.com/plugins) → **+** → **Add custom MCP server** → paste the URL as Server URL → Authentication **No authentication** → **Create as a plugin**, then install it. Availability depends on plan and workspace settings. [Docs](https://developers.openai.com/api/docs/guides/developer-mode)
+- **Other MCP clients**: add the URL as a remote (streamable HTTP) server.
+
+**Docs for LLMs**: [`/llms.txt`](https://wind-calendar.vercel.app/llms.txt), [`/llms-full.txt`](https://wind-calendar.vercel.app/llms-full.txt), [OpenAPI](https://wind-calendar.vercel.app/openapi.json).
 
 ---
 

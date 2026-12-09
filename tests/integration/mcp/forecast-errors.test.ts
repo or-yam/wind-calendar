@@ -46,10 +46,13 @@ test.each([
   expect(fetch).not.toHaveBeenCalled();
 });
 
-test("get_forecast rejects unknown filter names instead of ignoring them", async () => {
-  const fetch = mockFetch(() => json(forecast([])));
-  const result = await callTool("get_forecast", { locations: ["herzliya"], windmin: 25 });
-  expect(result.isError).toBe(true);
-  expect(result.content[0]!.text).toContain("windmin");
-  expect(fetch).not.toHaveBeenCalled();
-});
+test.each(["get_forecast", "get_calendar_subscription"])(
+  "%s rejects unknown filter names instead of ignoring them",
+  async (tool) => {
+    const fetch = mockFetch(() => json(forecast([])));
+    const result = await callTool(tool, { locations: ["herzliya"], windmin: 25 });
+    expect(result.isError).toBe(true);
+    expect(result.content[0]!.text).toContain("windmin");
+    expect(fetch).not.toHaveBeenCalled();
+  },
+);
