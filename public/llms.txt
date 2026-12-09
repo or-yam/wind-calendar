@@ -27,6 +27,7 @@ Accept spot names in Hebrew or English and map them to these English API IDs:
 
 - [Forecast and calendar subscription instructions](https://wind-calendar.vercel.app/.well-known/agent-skills/wind-calendar/SKILL.md)
 - [OpenAPI schema for forecast and calendar requests](https://wind-calendar.vercel.app/openapi.json)
+- [MCP endpoint (Streamable HTTP, no authentication)](https://wind-calendar.vercel.app/mcp)
 
 ## Example GET requests
 
