@@ -11,6 +11,7 @@ import { ConditionsPanel } from "./components/ConditionsPanel";
 import { ForecastCalendar } from "./components/ForecastCalendar";
 import { Caveats } from "./components/Caveats";
 import { Footer } from "./components/Footer";
+import { AiAssistants } from "./components/AiAssistants";
 import { useWeekNavigation } from "./hooks/useWeekNavigation";
 import type { CalendarConfig } from "@shared/types";
 import { DEFAULTS } from "@shared/constants";
@@ -251,6 +252,7 @@ function App() {
             </div>
           </section>
           <Caveats />
+          <AiAssistants />
         </main>
         <Footer />
         <Suspense fallback={null}>
