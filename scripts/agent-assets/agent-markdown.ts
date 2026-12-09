@@ -1,4 +1,4 @@
-import { BASE_URL } from "../shared/base-url.ts";
+import { BASE_URL } from "../../shared/base-url.ts";
 
 /** The one-line `description:` from SKILL.md frontmatter. */
 export function skillDescription(skill: string): string | undefined {

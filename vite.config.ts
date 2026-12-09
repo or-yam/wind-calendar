@@ -6,8 +6,6 @@ import tailwindcss from "@tailwindcss/vite";
 import { nitro } from "nitro/vite";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { getAgentAssets } from "./vite-plugins/agent-asset-content.ts";
-import { agentAssets } from "./vite-plugins/agent-assets.ts";
 import { injectCSP } from "./vite-plugins/csp.ts";
 import { portless } from "./vite-plugins/portless.ts";
 import { getErrorReportingOrigin } from "./shared/error-observability-config.ts";
@@ -29,7 +27,6 @@ export default defineConfig(({ command, mode }) => {
   return {
     plugins: [
       nitro(),
-      agentAssets(getAgentAssets),
       react(),
       babel({ presets: [reactCompilerPreset()] }),
       tailwindcss(),

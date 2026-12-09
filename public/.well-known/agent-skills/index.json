@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "wind-calendar",
+      "type": "skill-md",
+      "description": "Wind and wave forecasts for Israeli windsurf, kitesurf, wing and surf spots, including Herzliya, Tel Aviv, Beit Yanai, Bat Galim, Kinneret and Eilat. Use to find windy or wavy windows, compare spots or forecast models, or subscribe to a forecast calendar.",
+      "url": "/.well-known/agent-skills/wind-calendar/SKILL.md",
+      "digest": "sha256:dc246a4164a9014b31659b96760f3051bcd3bd236e1e5a83feb1ebdd7e079edd"
+    }
+  ]
+}

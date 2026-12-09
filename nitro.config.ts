@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "nitro";
 import { withSentryConfig } from "@sentry/nitro";
-import { getAgentAssets } from "./vite-plugins/agent-asset-content.ts";
+import { getAgentAssets } from "./scripts/agent-assets/agent-asset-content.ts";
 
 const canUploadSourceMaps = Boolean(
   process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT,

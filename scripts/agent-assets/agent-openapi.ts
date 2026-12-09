@@ -1,4 +1,4 @@
-import { BASE_URL, caveats } from "../shared/agent-manifest.ts";
+import { BASE_URL, caveats } from "../../shared/agent-manifest.ts";
 import { parameters } from "./agent-openapi-params.ts";
 import { apiErrorSchema, forecastSchema } from "./agent-response-schemas.ts";
 

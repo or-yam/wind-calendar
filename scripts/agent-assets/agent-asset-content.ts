@@ -1,10 +1,14 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { BASE_URL, locations } from "../shared/agent-manifest.ts";
+import { BASE_URL, locations } from "../../shared/agent-manifest.ts";
 import { absoluteLinks, skillDescription } from "./agent-markdown.ts";
-
-import type { Asset } from "./agent-assets.ts";
 import { openApiDocument } from "./agent-openapi.ts";
+
+export interface Asset {
+  path: string;
+  contentType: string;
+  body: string | Buffer;
+}
 
 const discoveryPath = ".well-known/agent-skills";
 const skillName = "wind-calendar";
@@ -62,9 +66,9 @@ function formatJson(value: object): string {
   return `${JSON.stringify(value, null, 2)}\n`;
 }
 
-export function getAgentAssets(): Asset[] {
-  const skillDir = new URL(`../skills/${skillName}/`, import.meta.url);
-  const skill = readFileSync(new URL("SKILL.md", skillDir));
+const skillDir = new URL(`../../skills/${skillName}/`, import.meta.url);
+
+export function getAgentAssets(skill = readFileSync(new URL("SKILL.md", skillDir))): Asset[] {
   const reference = readFileSync(new URL(referencePath, skillDir));
 
   return [

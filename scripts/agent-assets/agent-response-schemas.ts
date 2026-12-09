@@ -2,7 +2,7 @@ import type {
   ForecastResponse,
   ForecastSession,
   HourlyCondition,
-} from "../shared/forecast-types.ts";
+} from "../../shared/forecast-types.ts";
 
 function objectSchema<Shape extends object>(properties: Record<keyof Shape, object>) {
   return { type: "object", properties, required: Object.keys(properties) };

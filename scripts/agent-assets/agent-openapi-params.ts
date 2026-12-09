@@ -1,4 +1,4 @@
-import { params, type AgentParameter } from "../shared/agent-manifest.ts";
+import { params, type AgentParameter } from "../../shared/agent-manifest.ts";
 
 function queryParameter({
   name,

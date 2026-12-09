@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 import { BASE_URL, locations, models, params } from "../../../shared/agent-manifest";
-import { getAgentAssets } from "../../../vite-plugins/agent-asset-content";
-import { skillDescription } from "../../../vite-plugins/agent-markdown";
+import { getAgentAssets } from "../../../scripts/agent-assets/agent-asset-content";
+import { skillDescription } from "../../../scripts/agent-assets/agent-markdown";
 
 const assets = new Map(getAgentAssets().map((asset) => [asset.path, asset]));
 const discoveryPath = ".well-known/agent-skills/index.json";
