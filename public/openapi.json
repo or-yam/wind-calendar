@@ -1,0 +1,790 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Wind Calendar API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://wind-calendar.vercel.app"
+    }
+  ],
+  "security": [],
+  "paths": {
+    "/api/forecast": {
+      "get": {
+        "operationId": "getForecast",
+        "summary": "Get matching wind and wave forecast sessions",
+        "description": "With both filters enabled, an hour qualifies when it meets the wind range or the selected wave thresholds. Use `matchType` to identify which filters matched. For wind AND waves, enable both filters and keep sessions whose `matchType` is `both`; `minSessionHours` applies to them. Fetch each spot separately, since a multi-spot feed can drop overlapping matches. A successful response with an empty `sessions` array means no forecast sessions matched. Keep conclusions scoped to the active filters and offer to relax them. Values in `hourly` can be `null`. A wave or swell aggregate of 0 can mean missing data, so check the hourly values before describing the sea as flat. Treat results as forecast windows. Report relevant direction and gusts. Leave suitability and safety judgments to the rider. Credit the sources used for the forecast. [Open-Meteo](https://open-meteo.com/) data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit [Windguru](https://www.windguru.cz/) when it supplies data.",
+        "parameters": [
+          {
+            "name": "locations",
+            "in": "query",
+            "description": "Location IDs, comma-separated or repeated. Order breaks ranking ties.",
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "ashkelon",
+                  "atlit",
+                  "bat-galim",
+                  "bat-yam",
+                  "beit-yanai",
+                  "bezet",
+                  "caesarea",
+                  "eilat",
+                  "hadera",
+                  "herzliya",
+                  "kiryat-yam",
+                  "maagan-michael",
+                  "naharia",
+                  "sea-of-galilee",
+                  "shave-ziyyon",
+                  "tel-aviv",
+                  "zichron"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "default": [
+                "beit-yanai"
+              ]
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "description": "Legacy single location ID. `locations` takes precedence when both are present.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ashkelon",
+                "atlit",
+                "bat-galim",
+                "bat-yam",
+                "beit-yanai",
+                "bezet",
+                "caesarea",
+                "eilat",
+                "hadera",
+                "herzliya",
+                "kiryat-yam",
+                "maagan-michael",
+                "naharia",
+                "sea-of-galilee",
+                "shave-ziyyon",
+                "tel-aviv",
+                "zichron"
+              ]
+            }
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "description": "Forecast model ID. See the model table.",
+            "schema": {
+              "type": [
+                "string",
+                "integer"
+              ],
+              "enum": [
+                3,
+                45,
+                59,
+                117,
+                "om_gfs",
+                "om_icon",
+                "om_gdps",
+                "om_ifs"
+              ],
+              "default": "om_icon"
+            }
+          },
+          {
+            "name": "minSessionHours",
+            "in": "query",
+            "description": "Minimum grouped session duration in hours.",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 24,
+              "default": 1
+            }
+          },
+          {
+            "name": "windEnabled",
+            "in": "query",
+            "description": "Wind filter. Only the literal `true` enables it.",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "windMin",
+            "in": "query",
+            "description": "Minimum sustained wind in knots.",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "default": 14
+            }
+          },
+          {
+            "name": "windMax",
+            "in": "query",
+            "description": "Maximum sustained wind in knots. Must exceed `windMin`.",
+            "schema": {
+              "type": "number",
+              "maximum": 200,
+              "default": 35
+            }
+          },
+          {
+            "name": "waveEnabled",
+            "in": "query",
+            "description": "Wave filter. Only the literal `true` enables it.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "waveSource",
+            "in": "query",
+            "description": "`total` for total waves or `swell` for swell.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "total",
+                "swell"
+              ],
+              "default": "total"
+            }
+          },
+          {
+            "name": "waveHeightMin",
+            "in": "query",
+            "description": "Minimum selected wave/swell height in meters.",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0.5
+            }
+          },
+          {
+            "name": "waveHeightMax",
+            "in": "query",
+            "description": "Maximum selected wave/swell height in meters. Must exceed `waveHeightMin`.",
+            "schema": {
+              "type": "number",
+              "maximum": 20,
+              "default": 3
+            }
+          },
+          {
+            "name": "wavePeriodMin",
+            "in": "query",
+            "description": "Minimum selected wave/swell period in seconds.",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Forecast metadata and sessions.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForecastResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or unsupported forecast configuration.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The service or an upstream provider is rate limiting requests.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when the service rate limit is reached.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Internal or upstream forecast failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/calendar": {
+      "get": {
+        "operationId": "getCalendar",
+        "summary": "Get an iCalendar feed of matching forecast sessions",
+        "description": "In every wind AND waves answer, explain that a calendar subscription uses OR and also includes wind-only and wave-only events. A combined multi-spot feed keeps one spot per overlapping forecast timestamp. Fetch each spot separately to compare all opportunities. Credit the sources used for the forecast. [Open-Meteo](https://open-meteo.com/) data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Credit [Windguru](https://www.windguru.cz/) when it supplies data.",
+        "parameters": [
+          {
+            "name": "locations",
+            "in": "query",
+            "description": "Location IDs, comma-separated or repeated. Order breaks ranking ties.",
+            "style": "form",
+            "explode": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "ashkelon",
+                  "atlit",
+                  "bat-galim",
+                  "bat-yam",
+                  "beit-yanai",
+                  "bezet",
+                  "caesarea",
+                  "eilat",
+                  "hadera",
+                  "herzliya",
+                  "kiryat-yam",
+                  "maagan-michael",
+                  "naharia",
+                  "sea-of-galilee",
+                  "shave-ziyyon",
+                  "tel-aviv",
+                  "zichron"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 3,
+              "default": [
+                "beit-yanai"
+              ]
+            }
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "description": "Legacy single location ID. `locations` takes precedence when both are present.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ashkelon",
+                "atlit",
+                "bat-galim",
+                "bat-yam",
+                "beit-yanai",
+                "bezet",
+                "caesarea",
+                "eilat",
+                "hadera",
+                "herzliya",
+                "kiryat-yam",
+                "maagan-michael",
+                "naharia",
+                "sea-of-galilee",
+                "shave-ziyyon",
+                "tel-aviv",
+                "zichron"
+              ]
+            }
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "description": "Forecast model ID. See the model table.",
+            "schema": {
+              "type": [
+                "string",
+                "integer"
+              ],
+              "enum": [
+                3,
+                45,
+                59,
+                117,
+                "om_gfs",
+                "om_icon",
+                "om_gdps",
+                "om_ifs"
+              ],
+              "default": "om_icon"
+            }
+          },
+          {
+            "name": "minSessionHours",
+            "in": "query",
+            "description": "Minimum grouped session duration in hours.",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 24,
+              "default": 1
+            }
+          },
+          {
+            "name": "windEnabled",
+            "in": "query",
+            "description": "Wind filter. Only the literal `true` enables it.",
+            "schema": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          {
+            "name": "windMin",
+            "in": "query",
+            "description": "Minimum sustained wind in knots.",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "default": 14
+            }
+          },
+          {
+            "name": "windMax",
+            "in": "query",
+            "description": "Maximum sustained wind in knots. Must exceed `windMin`.",
+            "schema": {
+              "type": "number",
+              "maximum": 200,
+              "default": 35
+            }
+          },
+          {
+            "name": "waveEnabled",
+            "in": "query",
+            "description": "Wave filter. Only the literal `true` enables it.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "waveSource",
+            "in": "query",
+            "description": "`total` for total waves or `swell` for swell.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "total",
+                "swell"
+              ],
+              "default": "total"
+            }
+          },
+          {
+            "name": "waveHeightMin",
+            "in": "query",
+            "description": "Minimum selected wave/swell height in meters.",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0.5
+            }
+          },
+          {
+            "name": "waveHeightMax",
+            "in": "query",
+            "description": "Maximum selected wave/swell height in meters. Must exceed `waveHeightMin`.",
+            "schema": {
+              "type": "number",
+              "maximum": 20,
+              "default": 3
+            }
+          },
+          {
+            "name": "wavePeriodMin",
+            "in": "query",
+            "description": "Minimum selected wave/swell period in seconds.",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "iCalendar subscription feed.",
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid query or unsupported forecast configuration.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The service or an upstream provider is rate limiting requests.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when the service rate limit is reached.",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "5XX": {
+            "description": "Internal or upstream forecast failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ForecastResponse": {
+        "type": "object",
+        "properties": {
+          "meta": {
+            "type": "object",
+            "properties": {
+              "location": {
+                "type": "string",
+                "description": "First requested location ID."
+              },
+              "locations": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "model": {
+                "type": [
+                  "string",
+                  "integer"
+                ],
+                "description": "Requested forecast model ID."
+              },
+              "dataSource": {
+                "type": "string",
+                "description": "Comma-separated forecast data sources."
+              },
+              "dataSources": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "generatedAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "UTC timestamp."
+              }
+            },
+            "required": [
+              "location",
+              "locations",
+              "model",
+              "dataSource",
+              "dataSources",
+              "generatedAt"
+            ]
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "location": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label"
+                  ]
+                },
+                "start": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "UTC timestamp."
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "UTC timestamp."
+                },
+                "matchType": {
+                  "type": "string",
+                  "enum": [
+                    "wind",
+                    "wave",
+                    "both"
+                  ]
+                },
+                "wind": {
+                  "type": "object",
+                  "properties": {
+                    "min": {
+                      "type": "integer",
+                      "description": "Knots, rounded."
+                    },
+                    "max": {
+                      "type": "integer",
+                      "description": "Knots, rounded."
+                    },
+                    "gustMax": {
+                      "type": "integer",
+                      "description": "Knots, rounded."
+                    },
+                    "direction": {
+                      "type": "string",
+                      "description": "Cardinal direction."
+                    }
+                  },
+                  "required": [
+                    "min",
+                    "max",
+                    "gustMax",
+                    "direction"
+                  ]
+                },
+                "wave": {
+                  "type": "object",
+                  "properties": {
+                    "avgHeight": {
+                      "type": "number",
+                      "description": "Meters, rounded to two decimal places."
+                    },
+                    "avgPeriod": {
+                      "type": "integer",
+                      "description": "Seconds, rounded."
+                    },
+                    "direction": {
+                      "type": "string",
+                      "description": "Cardinal direction."
+                    }
+                  },
+                  "required": [
+                    "avgHeight",
+                    "avgPeriod",
+                    "direction"
+                  ]
+                },
+                "swell": {
+                  "type": "object",
+                  "properties": {
+                    "avgHeight": {
+                      "type": "number",
+                      "description": "Meters, rounded to two decimal places."
+                    },
+                    "avgPeriod": {
+                      "type": "integer",
+                      "description": "Seconds, rounded."
+                    }
+                  },
+                  "required": [
+                    "avgHeight",
+                    "avgPeriod"
+                  ]
+                },
+                "hourly": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "time": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "UTC timestamp."
+                      },
+                      "windSpeed": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "description": "Sustained wind in knots."
+                      },
+                      "windGusts": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "description": "Wind gusts in knots."
+                      },
+                      "windDirection": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Cardinal direction."
+                      },
+                      "windDirectionDeg": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "description": "Wind direction in degrees (0–360)."
+                      },
+                      "waveHeight": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "description": "Total wave height in meters."
+                      },
+                      "wavePeriod": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "description": "Total wave period in seconds."
+                      },
+                      "waveDirection": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "description": "Cardinal direction."
+                      },
+                      "swellHeight": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "description": "Swell height in meters."
+                      },
+                      "swellPeriod": {
+                        "type": [
+                          "number",
+                          "null"
+                        ],
+                        "description": "Swell period in seconds."
+                      }
+                    },
+                    "required": [
+                      "time",
+                      "windSpeed",
+                      "windGusts",
+                      "windDirection",
+                      "windDirectionDeg",
+                      "waveHeight",
+                      "wavePeriod",
+                      "waveDirection",
+                      "swellHeight",
+                      "swellPeriod"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "location",
+                "start",
+                "end",
+                "matchType",
+                "wind",
+                "wave",
+                "swell",
+                "hourly"
+              ]
+            }
+          }
+        },
+        "required": [
+          "meta",
+          "sessions"
+        ]
+      },
+      "ApiError": {
+        "type": "object",
+        "required": [
+          "error",
+          "status",
+          "message"
+        ],
+        "properties": {
+          "error": {
+            "const": true
+          },
+          "status": {
+            "type": "integer"
+          },
+          "statusText": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "suggestion": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
