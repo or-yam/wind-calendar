@@ -7,8 +7,6 @@ const canUploadSourceMaps = Boolean(
   process.env.SENTRY_AUTH_TOKEN && process.env.SENTRY_ORG && process.env.SENTRY_PROJECT,
 );
 
-const agentCors = { "access-control-allow-origin": "*" };
-
 const config = defineConfig({
   serverDir: "./server",
   preset: "vercel",
@@ -30,7 +28,7 @@ const config = defineConfig({
     ...Object.fromEntries(
       getAgentAssets().map(({ path, contentType }) => [
         `/${path}`,
-        { headers: { ...agentCors, "content-type": contentType } },
+        { headers: { "access-control-allow-origin": "*", "content-type": contentType } },
       ]),
     ),
   },
