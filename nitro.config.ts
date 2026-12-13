@@ -31,6 +31,9 @@ const config = defineConfig({
         { headers: { "access-control-allow-origin": "*", "content-type": contentType } },
       ]),
     ),
+    "/mcp": {
+      cors: true,
+    },
   },
 });
 

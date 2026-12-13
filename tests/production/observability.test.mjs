@@ -39,3 +39,23 @@ for (const [path, expectedStatus, failure] of [
     assert.doesNotMatch(await response.text(), /private upstream body|Cannot destructure/);
   });
 }
+
+test("production Nitro handles cross-origin MCP preflight requests", async () => {
+  const response = await app.fetch(
+    new Request("https://local.test/mcp", {
+      method: "OPTIONS",
+      headers: {
+        origin: "https://client.example",
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type,mcp-protocol-version",
+      },
+    }),
+  );
+
+  assert.equal(response.status, 204);
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
+  assert.match(response.headers.get("access-control-allow-methods") ?? "", /\*|\bPOST\b/);
+  const allowedHeaders = response.headers.get("access-control-allow-headers")?.split(/,\s*/) ?? [];
+  assert.ok(allowedHeaders.includes("content-type"));
+  assert.ok(allowedHeaders.includes("mcp-protocol-version"));
+});

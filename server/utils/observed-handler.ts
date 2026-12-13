@@ -15,8 +15,10 @@ export function observedHandler<A>(
       const start = performance.now();
       try {
         const result = await handler(event);
+        // For a streamed Response (e.g. MCP over SSE) this measures time to headers.
+        if (result instanceof Response) result.headers.set("X-Request-Id", requestId);
         writeLog("info", "request_completed", {
-          status: event.res.status ?? 200,
+          status: result instanceof Response ? result.status : (event.res.status ?? 200),
           durationMs: Math.round(performance.now() - start),
         });
         return result;
